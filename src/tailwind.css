@@ -1,0 +1,49 @@
+/*
+ * Tailwind, for the panels added since the app was already written in CSS.
+ *
+ * Two deliberate departures from the usual setup, both because this is not a fresh
+ * project.
+ *
+ * Preflight is left out. The `prefix()` option only applies to utilities, so importing
+ * Tailwind the usual way emits a global `*,:after,:before { border: 0; margin: 0;
+ * padding: 0 }` that lands on every element in the app, existing markup included, and
+ * takes the spacing off all of it. Theme and utilities are the two layers that are
+ * only ever read by a class that opted in.
+ *
+ * There is no prefix, because there does not need to be one. The alternative was to
+ * prefix everything `tw-`, which requires the shorthand import, which is exactly what
+ * brings preflight back. Instead a test asserts that no hand-written class in
+ * styles.css shares a name with any utility the new panels use, so the two stylesheets
+ * cannot start fighting without something failing first.
+ *
+ * The theme below maps the app's own custom properties into Tailwind names, so
+ * `tw-text-ink` and `tw-border-line` resolve to the same variables the rest of the app
+ * reads. That is what keeps light and dark working on the new panels without either
+ * of them knowing a theme exists.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Spelled out rather than left to detection: automatic detection walks from the build
+   root and, here, found nothing and emitted no utilities at all — which looks exactly
+   like Tailwind not being wired up. Paths are relative to this file. */
+@source "./**/*.{ts,tsx}";
+
+@theme {
+  --color-ink: var(--text);
+  --color-ink-dim: var(--muted);
+  --color-ink-bright: var(--muted-bright);
+  --color-line: var(--line);
+  --color-line-bright: var(--line-bright);
+  --color-surface: var(--panel);
+  --color-surface-solid: var(--panel-strong);
+  --color-sunken: var(--panel-sunken);
+  --color-accent: var(--cyan);
+  --color-accent-ink: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-amber: var(--amber, #a86400);
+  --color-green: var(--green);
+  --color-purple: var(--purple);
+  --radius-card: 12px;
+}

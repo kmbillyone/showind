@@ -1,0 +1,23 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "windscope-radar",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-03",
+  "workers_dev": false,
+  "observability": {
+    "enabled": true
+  },
+  "r2_buckets": [
+    {
+      "binding": "RADAR_BUCKET",
+      "bucket_name": "winddata"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "0,5,10,15,20,25,30,35,40,45,50,55 * * * *",
+      "1,6,11,16,21,26,31,36,41,46,51,56 * * * *",
+      "2,7,12,17,22,27,32,37,42,47,52,57 * * * *"
+    ]
+  }
+}

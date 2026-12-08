@@ -1,0 +1,85 @@
+{
+  "name": "showind",
+  "private": true,
+  "version": "0.1.0",
+  "description": "ShoWIND 風報 tropical cyclone forecast frontend",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kmbillyone/showind.git"
+  },
+  "homepage": "https://github.com/kmbillyone/showind#readme",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "build:internal": "VITE_HISTORICAL_MODE=1 npm run build",
+    "build:production": "VITE_HISTORICAL_MODE=0 VITE_TTS_BASE_URL= VITE_FORECAST_MANIFEST_URL=https://winddata.littleai.space/aifs/latest.json VITE_RADAR_DOCUMENT_URL=https://winddata.littleai.space/radar/latest.json VITE_GUIDANCE_URL=https://winddata.littleai.space/guidance/latest.json VITE_RAINVIEWER_INDEX_URL=https://winddata.littleai.space/rainviewer/index.json npm run build",
+    "typecheck": "tsc -b --pretty false",
+    "typecheck:worker": "tsc -p workers/radar/tsconfig.json --pretty false && tsc -p workers/rainviewer/tsconfig.json --pretty false",
+    "test": "vitest run",
+    "lint": "eslint .",
+    "test:e2e": "playwright test",
+    "test:e2e:critical": "playwright test --project=critical",
+    "test:e2e:nightly": "playwright test --project=nightly",
+    "test:e2e:tour": "playwright test --project=tour",
+    "preview": "node scripts/serve.mjs dist",
+    "smoke:preview": "node scripts/smoke-preview.mjs",
+    "test:all": "npm run typecheck && npm run lint && npm run test && npm run test:e2e",
+    "check:fast": "./scripts/check-fast.sh",
+    "check:release": "./scripts/check-release.sh",
+    "deploy:radar": "wrangler deploy --config workers/radar/wrangler.jsonc",
+    "deploy:rainviewer": "wrangler deploy --config workers/rainviewer/wrangler.jsonc",
+    "deploy:app": "npm run build:production && wrangler deploy --config wrangler.app.jsonc",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
+  },
+  "dependencies": {
+    "lucide-react": "^1.47.0",
+    "maplibre-gl": "^6.11.1",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "three": "^0.186.0"
+  },
+  "devDependencies": {
+    "@chromatic-com/storybook": "latest",
+    "@cloudflare/workers-types": "^5.20261103.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.63.0",
+    "@storybook/addon-a11y": "^10.6.7",
+    "@storybook/addon-docs": "^10.6.7",
+    "@storybook/addon-mcp": "^10.6.7",
+    "@storybook/addon-vitest": "^10.6.7",
+    "@storybook/react-vite": "^10.6.7",
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/node": "^26.6.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.186.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "@vitest/browser-playwright": "5.0.2",
+    "@vitest/coverage-v8": "5.0.2",
+    "eslint": "^10.11.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "eslint-plugin-react-refresh": "^0.5.7",
+    "eslint-plugin-storybook": "^10.6.7",
+    "msw": "^3.0.6",
+    "msw-storybook-addon": "^3.0.3",
+    "playwright": "latest",
+    "storybook": "^10.6.7",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.70.1",
+    "vite": "^8.3.0",
+    "vitest": "^5.0.2",
+    "wrangler": "^4.157.0"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "msw": {
+    "workerDirectory": [
+      "public"
+    ]
+  }
+}

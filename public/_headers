@@ -1,0 +1,26 @@
+# Read by the application Worker static assets (and by Cloudflare Pages if used). What this host serves is the application
+# and only the application: the forecast is published on its own R2-backed host,
+# winddata.littleai.space, because it is several gigabytes of frames republished every
+# few minutes and has no business sharing a deployment with a few megabytes of JavaScript.
+#
+# The consequence, which is easy to miss, is that this host serves nothing cross-origin and so
+# needs no CORS at all -- while the forecast host needs it for everything. The two policies
+# therefore live in different files: this one, and deploy/data-headers.txt for the data host.
+
+# The document that points at the bundles. Named without a content hash, so a cached copy is
+# an application that has stopped updating.
+/
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+# Vite names build output `name-<hash>.<ext>`, so the bytes cannot change under the name.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fetched at runtime by CityLabels.tsx, and small enough that the round trip matters more
+# than the cache would save. It is also not fingerprinted, so it must not be immutable.
+# A stale city list is a label in the wrong place; a missing one is a missing label.
+/cities.geojson
+  Cache-Control: no-cache

@@ -1,0 +1,144 @@
+# Cache policy for the forecast, which is served from its own host:
+# winddata.littleai.space, not from the application's host.
+#
+# Same format as public/_headers, and for a good reason: the file is readable by anything
+# that speaks that format, so if this host is ever fronted by Pages or Netlify instead of
+# nginx it can be dropped in unchanged. nginx does not read it -- deploy/nginx/
+# windscope-data.conf implements the same table as a `map`, and src/lib/cacheHeaders.test.ts
+# parses both files and fails if they disagree, because a policy that lives in one file and
+# is enforced in another is a policy that looks configured and is not.
+#
+# Frame data is immutable at a given URL: runs/<run>/frames/<step>-<field>.bin never changes
+# content, because a run is published once and a step inside it is only ever rewritten under
+# a new run id. That makes these the ideal thing to serve as immutable, and the numbers are
+# what justify it: a layer is 2MB at a position and 50MB across a 25-frame run, so a reader
+# who comes back for a second look should pay for none of it.
+#
+# The rules are enumerated rather than wildcarded because immutability is not true of
+# everything under runs/. Later commands write packet.json, the satellite worker writes
+# satellite-observations.json, and tracks.json can be rewritten
+# by a rebuild -- the BUFR cyclone tracks disseminate after the fields, so a run can be
+# published trackless and given its storms under the same URL. The manifest is also
+# rewritten after publication when the ensemble document is backfilled. A wildcard over
+# runs/ would promise a reader they would never see any of them, silently and forever.
+#
+# The same table is applied to the R2 objects by pipeline/r2.py. The nginx map remains
+# for the local preview and manual fallback.
+
+/models.json
+  Cache-Control: no-cache
+
+/aifs/latest.json
+  Cache-Control: no-cache
+
+/aifs/runs/*/manifest.json
+  Cache-Control: no-cache
+
+/aifs/runs/*/packet.json
+  Cache-Control: no-cache
+
+/aifs/runs/*/advisory.json
+  Cache-Control: no-cache
+
+# Narration is written after the advisory and can be regenerated under the same
+# section filename, so it must never be promised as immutable.
+/aifs/runs/*/advisory-audio/*/*
+  Cache-Control: no-cache
+
+/aifs/runs/*/environment.json
+  Cache-Control: no-cache
+
+/aifs/runs/*/satellite-observations.json
+  Cache-Control: no-cache
+
+/aifs/runs/*/tracks.json
+  Cache-Control: no-cache
+
+/aifs/runs/*/frames/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/aifs/runs/*/ridges.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/aifs/runs/*/troughs.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/aifs/runs/*/contours.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/aifs/runs/*/contours/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/aifs/runs/*/steering.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/aifs/runs/*/steering/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/aifs/runs/*/flow.json
+  Cache-Control: public, max-age=31536000, immutable
+
+# Two path segments: one level directory and one hour file. A single `*` stops at
+# the separator, so the nested form needs the nested pattern.
+/aifs/runs/*/flow/*/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/aifs/runs/*/ensemble-tracks.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/aigfs/latest.json
+  Cache-Control: no-cache
+
+/aigfs/runs/*/manifest.json
+  Cache-Control: no-cache
+
+/aigfs/runs/*/tracks.json
+  Cache-Control: no-cache
+
+/aigfs/runs/*/packet.json
+  Cache-Control: no-cache
+
+/aigfs/runs/*/frames/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/aigfs/runs/*/ridges.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/aigfs/runs/*/troughs.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/aigfs/runs/*/contours.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/aigfs/runs/*/contours/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/aigfs/runs/*/steering.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/aigfs/runs/*/steering/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/aigfs/runs/*/flow.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/aigfs/runs/*/flow/*/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/aigfs/runs/*/ensemble-tracks.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/radar/latest.json
+  Cache-Control: no-cache
+
+/radar/frames/*/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/guidance/latest.json
+  Cache-Control: no-cache
+
+/guidance/models/*/*/tracks.json
+  Cache-Control: public, max-age=31536000, immutable
+
+/guidance/models/*/*/ensemble-tracks.json
+  Cache-Control: public, max-age=31536000, immutable

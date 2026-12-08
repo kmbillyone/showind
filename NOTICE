@@ -1,0 +1,46 @@
+ShoWIND 風報
+Copyright (c) 2026 LittleAI Lab
+
+The MIT License in LICENSE applies to the source code and documentation in this
+repository. It does not grant rights to the forecast, observation, basemap or radar data
+that the application displays, and it does not grant rights to the names or marks of the
+data providers listed below.
+
+No weather data is included in this repository. The application reads published data from
+a separate host at runtime.
+
+## Data and imagery
+
+- ECMWF AIFS numerical forecast data. Copyright and terms: European Centre for
+  Medium-Range Weather Forecasts, https://www.ecmwf.int/
+- Hong Kong Observatory (HKO) radar imagery and tropical-cyclone information. Reproduced
+  for non-commercial use with attribution. The Observatory does not endorse this product.
+  The full disclaimer shown in the application is in `src/content/about.ts`.
+  https://www.hko.gov.hk/
+- Japan Meteorological Agency (JMA) radar and Himawari imagery, used under the JMA public
+  data terms. https://www.jma.go.jp/
+- Joint Typhoon Warning Center (JTWC) tropical-cyclone products. https://www.metoc.navy.mil/jtwc/
+- China Meteorological Administration / National Meteorological Center tropical-cyclone
+  track and forecast data, used for comparison with attribution. https://typhoon.nmc.cn/
+- NASA Global Imagery Browse Services (GIBS). Himawari imagery originates from JMA,
+  GOES from NOAA, and MODIS/VIIRS from NASA. https://earthdata.nasa.gov/gibs
+- RainViewer radar composite, used under RainViewer's personal and educational terms.
+  https://www.rainviewer.com/
+- OpenFreeMap basemap styles. https://openfreemap.org/
+- MapTiler ocean and data-visualisation basemaps. https://www.maptiler.com/
+- OpenMapTiles vector tile schema. https://openmaptiles.org/
+- OpenStreetMap contributors, map data under the Open Database License.
+  https://www.openstreetmap.org/copyright
+
+## Software
+
+This project depends on open-source packages including React, MapLibre GL JS, Vite,
+Tailwind CSS, Three.js and Lucide. Their licenses are those declared in their respective
+packages and in `package-lock.json`. Storybook, Playwright, Vitest and the other
+development dependencies are covered by their own licenses.
+
+## Trademarks
+
+ShoWIND 風報 and LittleAI Lab are the project's own names. All other product, agency
+and company names are trademarks or trade names of their respective owners. Their use
+here is descriptive and does not imply affiliation or endorsement.

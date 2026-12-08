@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#07111f" />
+    <!-- The forecast and the basemap are different origins from the app. Warming the
+         connections while the bundle is still parsing saves the TLS handshake on the
+         first data request; the app starts fetching as soon as it mounts. -->
+    <link rel="preconnect" href="https://winddata.littleai.space" crossorigin />
+    <link rel="preconnect" href="https://api.maptiler.com" crossorigin />
+    <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+    <title>ShoWIND 風報 - Tropical Cyclone Intelligence</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

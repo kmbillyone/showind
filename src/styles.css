@@ -1,0 +1,7104 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  color-scheme: light;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --bg: #eef2f6;
+  --panel: rgba(255, 255, 255, 0.88);
+  --panel-strong: #ffffff;
+  --panel-sunken: #e3e9f0;
+  --line: rgba(23, 43, 66, 0.13);
+  --line-bright: rgba(23, 43, 66, 0.24);
+  --text: #14243a;
+  --muted: #5b6f86;
+  --muted-bright: #3d526b;
+  --cyan: #0c7ea8;
+  --blue: #1f5fd0;
+  --orange: #c0531f;
+  --green: #0f7d58;
+  --danger: #bf2b34;
+  --purple: #6b3fc4;
+  --on-accent: #ffffff;
+  --label-bg: rgba(255, 255, 255, 0.74);
+  --label-text: #14243a;
+  --label-ink: #0a1420;
+  --label-outline: rgb(255 255 255 / 0.92);
+  --label-dot: #14243a;
+  --label-dot-ring: rgba(255, 255, 255, 0.9);
+  --label-shadow: 0 1px 2px rgba(15, 30, 48, 0.3);
+  --shadow-panel: 0 10px 30px rgba(20, 45, 75, 0.13);
+  --shadow-raised: 0 2px 8px rgba(20, 45, 75, 0.1);
+  /* The white halo the map's title row shares.
+   *
+   * One value rather than four copies: the brand, the layer name, the separator and the
+   * icons beside them sit on the same map and have to look like one treatment. It is a
+   * filter, not a text-shadow, so an SVG icon's strokes and a word's glyphs cast the same
+   * shadow. Four stops, tightest first: a near-opaque edge separates the ink from the
+   * pixel, then three looser passes carry the white outward over whatever the map has
+   * underneath. */
+  --map-halo:
+    drop-shadow(0 0 2px rgba(255, 255, 255, 1))
+    drop-shadow(0 0 5px rgba(255, 255, 255, 0.96))
+    drop-shadow(0 0 11px rgba(255, 255, 255, 0.85))
+    drop-shadow(0 1px 3px rgba(255, 255, 255, 0.9));
+}
+
+/* Dark is the opt-in theme. Light ships as the default. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #07111f;
+  --panel: var(--panel);
+  --panel-strong: var(--panel-strong);
+  --panel-sunken: var(--panel-sunken);
+  --line: var(--line);
+  --line-bright: var(--line-bright);
+  --text: var(--text);
+  --muted: var(--muted);
+  --muted-bright: var(--muted-bright);
+  --cyan: var(--cyan);
+  --blue: var(--blue);
+  --orange: var(--orange);
+  --green: var(--green);
+  --danger: #ff6b6b;
+  --purple: #b79bff;
+  --on-accent: var(--on-accent);
+  --label-bg: rgba(8, 20, 34, 0.68);
+  --label-text: #e8f2fb;
+  --label-ink: #f2f8ff;
+  --label-outline: rgb(4 12 22 / 0.9);
+  --label-dot: #e8f2fb;
+  --label-dot-ring: rgba(8, 20, 34, 0.9);
+  --label-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  --shadow-panel: 0 10px 30px var(--shadow-panel);
+  --shadow-raised: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* The advisory panel's scrollbar, as the app-wide default.
+
+   WebKit's scrollbar pseudo-elements do not inherit, so the default has to be declared
+   on every element. The panels that need to reserve a gutter still set their own padding;
+   the thumb and track are the same quiet treatment everywhere. The support query is for
+   Firefox: setting `scrollbar-width` in Chromium would switch the pseudo-elements off. */
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background-color: rgba(11, 13, 16, 0.24);
+  border-left: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(11, 13, 16, 0.4);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(11, 13, 16, 0.26) transparent;
+  }
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 320px;
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% -20%, color-mix(in srgb, var(--blue) 26%, transparent), transparent 48%), var(--bg);
+}
+
+/* The title and the timeline float over the map instead of taking their own
+   rows in the page grid. */
+/* The brand, and the layer it is showing, as text on the map.
+
+   No card. The map's own corner is the one place on screen where nothing should be behind
+   the words -- the reader is looking at a field, and a frosted panel there says "an
+   interface has been opened over your data" when all that happened is that a name appeared.
+
+   The shadow is doing the work a background would otherwise do. Black type over a satellite
+   image or a pale basemap has no contrast of its own; the map decides what is behind it. A
+   tight shadow holds on both, and unlike a plate it does not cover the field under it. */
+.map-title-panel {
+  position: absolute;
+  z-index: 20;
+  top: 10px;
+  left: 18px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  pointer-events: none;
+}
+
+.map-title-panel > * {
+  pointer-events: auto;
+}
+
+/* One halo for the whole title row, from the wordmark to the layer's caret. The value
+   lives in --map-halo because the treatment has to be identical: the words used to carry
+   a text-shadow and the icons a filter, which is the same four stops seen through two
+   different rasterisers, and the one-pixel separator a box-shadow that was a third. */
+.map-brand,
+.map-title-separator,
+.map-layer-name,
+.map-layer-chevron,
+.map-layer-spinner,
+.map-layer-info {
+  filter: var(--map-halo);
+}
+
+.map-brand {
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  margin-left: -8px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #0b0d10;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+/* The wordmark is ShoWIND 風報. "Sho" is the quiet half of the name; "WIND" carries
+   the emphasis and 風報 stays with it. The map is behind the type, so the dim tone is
+   a transparent grey rather than a fixed colour: it still reads over a pale basemap
+   without competing with the layer name beside it. */
+.map-brand .brand-sho {
+  color: rgba(11, 13, 16, 0.46);
+}
+
+.map-brand .brand-wind {
+  color: #0b0d10;
+  font-weight: 900;
+}
+
+.map-brand .brand-cn {
+  margin-left: 0.26em;
+  color: #0b0d10;
+  font-weight: 700;
+}
+
+.map-brand:hover,
+.map-brand:focus-visible {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.map-brand:focus-visible {
+  outline: 2px solid #0b0d10;
+  outline-offset: 2px;
+}
+
+.map-title-separator {
+  width: 1px;
+  height: 18px;
+  margin: 0 0.6rem;
+  background: #0b0d10;
+  opacity: 0.55;
+}
+
+/* The current layer, as a button. It opens a listbox rather than the platform's select:
+   the list is grouped, can be laid out in columns, and its scrollbar and item padding are
+   ours. The caret is drawn so it sits on the label's baseline instead of wherever the
+   platform puts it. */
+/* The wrapper is the header's flex item; the button and the hidden native mirror live
+   inside it. */
+.map-layer-picker-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  margin-left: -8px;
+}
+
+.map-layer-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  transition: background 120ms ease;
+}
+
+/* The native mirror is for programmatic selection, not for the reader. */
+.map-layer-select {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.map-layer-picker:hover,
+.map-layer-picker:focus-within {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+/* The focus state is the picker's own background wash. A second ring around the label
+   read as a box drawn inside a box, so the button does not draw one. */
+.map-layer-picker:focus-visible {
+  outline: none;
+}
+
+/* The layer, at the size of a heading.
+
+   It was 13px of regular weight next to a 19px brand, which made the brand look like the
+   subject and the layer like a caption on it. It is not: the brand is the site, and the
+   layer is the one thing the reader came for and the control they reach for most. It is
+   bold because the words are short and the halo is doing work behind them, and regular
+   weight over a satellite image reads as lighter than it is. */
+.map-layer-name {
+  /* Clear of the caret, and close to it. The old 1.9rem left a desktop-sized hole
+     between the name and the control it belongs to; the mobile row had it right. */
+  padding-right: 1.2rem;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #0b0d10;
+  white-space: nowrap;
+}
+
+.map-layer-chevron {
+  position: absolute;
+  right: 8px;
+  color: #0b0d10;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* The layer list. Portalled to the body so it can be wider than the title row and above
+   the advisory panel; fixed to the title row's own corner rather than to the button, so
+   a long list opens in the same place whatever the current layer's name is. */
+.layer-menu {
+  position: fixed;
+  z-index: 50;
+  top: 52px;
+  left: 18px;
+  width: min(980px, calc(100vw - 36px));
+  max-height: min(78vh, 720px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel-strong);
+  box-shadow: var(--shadow-panel);
+  animation: layer-menu-in 140ms ease-out both;
+}
+
+@keyframes layer-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer-menu {
+    animation: none;
+  }
+
+  .layer-menu-hover {
+    animation: none;
+  }
+}
+
+/* Every category keeps at least the height of the steering tab, so switching tabs does
+   not make the popup collapse to a strip and the watermark and hover sentence always
+   have room to read. */
+@media (min-width: 761px) {
+  .layer-menu {
+    min-height: 280px;
+  }
+}
+
+/* A large, quiet watermark of the active category, clipped by the menu's rounded
+   corners. It gives the panel depth without putting a second background behind the
+   text the reader is scanning. */
+.layer-menu-watermark,
+.layer-menu-category-watermark {
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--cyan) 7%, transparent) 0%,
+    color-mix(in srgb, var(--cyan) 3%, transparent) 48%,
+    transparent 72%
+  );
+  color: color-mix(in srgb, var(--cyan) 10%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+.layer-menu-watermark {
+  position: absolute;
+  right: -54px;
+  bottom: -62px;
+  z-index: 0;
+  display: grid;
+  width: 280px;
+  height: 280px;
+}
+
+/* The phone watermark lives inside its category body, so it scrolls with that category's
+   layers instead of sitting behind the whole menu. It is hidden on a desktop, where the
+   fixed corner watermark above does the same job. */
+.layer-menu-category-watermark {
+  display: none;
+  position: absolute;
+  right: -44px;
+  bottom: -52px;
+  width: 220px;
+  height: 220px;
+}
+
+.layer-menu-topbar,
+.layer-menu-body,
+.layer-menu-results {
+  position: relative;
+  z-index: 1;
+}
+
+/* The tabs and the search share one bar. The menu is opened from a button that already
+   names the current layer, so repeating that name here would only take vertical space. */
+.layer-menu-topbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 14px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.layer-menu-search {
+  display: flex;
+  flex: 0 0 280px;
+  align-items: center;
+  gap: 8px;
+  width: 280px;
+  margin-left: auto;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel-sunken);
+  color: var(--muted);
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+
+.layer-menu-search:focus-within {
+  border-color: color-mix(in srgb, var(--cyan) 55%, var(--line));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--cyan) 13%, transparent);
+}
+
+.layer-menu-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+
+.layer-menu-search input::placeholder {
+  color: var(--muted);
+}
+
+.layer-menu-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.layer-menu-search-clear {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.layer-menu-search-clear:hover,
+.layer-menu-search-clear:focus-visible {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+  outline: none;
+}
+
+/* The category tabs. They are the desktop navigation; the phone uses the accordion
+   headers below instead, because five tabs do not leave enough width for the labels. */
+.layer-menu-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  gap: 2px;
+  overflow-x: auto;
+  padding: 0;
+  scrollbar-width: none;
+}
+
+.layer-menu-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.layer-menu-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 11px 10px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.layer-menu-tab:hover {
+  color: var(--text);
+}
+
+.layer-menu-tab.is-active {
+  border-bottom-color: var(--cyan);
+  color: rgb(19, 87, 99);
+}
+
+.layer-menu-tab:focus-visible {
+  border-radius: 6px;
+  outline: 1px solid var(--cyan);
+  outline-offset: -4px;
+}
+
+.layer-menu-tab-short {
+  display: none;
+}
+
+.layer-menu-body,
+.layer-menu-results {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px 16px 18px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.layer-menu-category {
+  margin: 0;
+}
+
+/* The accordion header is a phone control. On a desktop the tab above it does the same
+   job and the body is already open. */
+.layer-menu-category-toggle {
+  display: none;
+}
+
+.layer-menu-category-body {
+  display: none;
+}
+
+.layer-menu-category.is-active .layer-menu-category-body {
+  display: block;
+}
+
+.layer-menu-groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px 36px;
+}
+
+/* A column holds groups that belong together vertically. The flow families use it so
+   the upper and low levels read as one narrow section rather than two side-by-side
+   headings that make the menu wider. */
+.layer-menu-column {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.layer-menu-group {
+  width: fit-content;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.layer-menu-heading {
+  margin: 0 0 6px;
+  padding: 0 8px;
+  /* Section names need to be scannable at a glance. The old 9-10px label size was
+     smaller than the item text it introduced, so the headings read as footnotes. */
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: rgb(19, 87, 99);
+}
+
+.layer-menu-items {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* The row holds the layer button and, on a phone, the info button at its right edge. */
+.layer-menu-item-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+}
+
+.layer-menu-item-row .layer-menu-item {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.layer-menu-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.layer-menu-item-main {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.layer-menu-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.layer-menu-check {
+  flex: none;
+  color: var(--cyan);
+}
+
+.layer-menu-item:hover,
+.layer-menu-item:focus-visible {
+  background: color-mix(in srgb, var(--cyan) 9%, transparent);
+  outline: none;
+}
+
+.layer-menu-item.is-selected {
+  background: color-mix(in srgb, var(--cyan) 14%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--cyan) 72%, transparent);
+  font-weight: 650;
+}
+
+.layer-menu-item.is-unavailable,
+.layer-menu-item.is-unavailable:hover {
+  color: var(--muted);
+  background: none;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* A phone cannot hover, so each layer carries its own description trigger. The button
+   is hidden on a desktop, where the sentence already follows the pointer. */
+.layer-menu-info {
+  display: none;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.layer-menu-info:hover,
+.layer-menu-info:focus-visible,
+.layer-menu-info.is-open {
+  background: color-mix(in srgb, var(--cyan) 12%, transparent);
+  color: var(--cyan);
+  outline: none;
+}
+
+/* Search results span categories, so each group keeps the category heading above it.
+   The heading is not a tab: typing already chose the result set. */
+.layer-menu-results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.layer-menu-search-category {
+  margin: 0;
+}
+
+.layer-menu-search-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 8px;
+  color: rgb(19, 87, 99);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.layer-menu-search-heading svg {
+  flex: none;
+  opacity: 0.78;
+}
+
+/* The pinned layer sentence. It sits after the scroll container rather than inside it,
+   so the list gives up exactly the height the panel takes and the sentence stays put
+   while the reader scrolls. It is phone-only: a desktop still uses the hover copy. */
+.layer-menu-description {
+  display: none;
+}
+
+/* The hover summary is plain text on the right, so the watermark behind it is the only
+   decoration. It is vertically centred and uses the same hue as the watermark, much
+   darker, so the sentence reads without a card between it and the icon. */
+.layer-menu-hover {
+  position: absolute;
+  top: 50%;
+  right: 40px;
+  z-index: 2;
+  width: min(300px, 36%);
+  margin: 0;
+  color: rgb(19, 87, 99);
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.55;
+  pointer-events: none;
+  transform: translateY(-50%);
+  animation: layer-hover-in 120ms ease-out both;
+}
+
+@keyframes layer-hover-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.layer-menu-empty {
+  margin: 22px 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* On a phone the tabs give way to one accordion section per category. The body is
+   already rendered for the desktop tab; the same `is-active` state opens it here. */
+@media (max-width: 760px) {
+  .layer-menu {
+    max-height: calc(100dvh - 76px);
+    border-radius: 14px;
+  }
+
+  .layer-menu-topbar {
+    padding: 12px;
+  }
+
+  .layer-menu-search {
+    flex: 1 1 auto;
+    width: 100%;
+    margin: 0;
+  }
+
+  .layer-menu-tabs {
+    display: none;
+  }
+
+  .layer-menu-body,
+  .layer-menu-results {
+    padding: 0 12px 12px;
+    /* Keep a usable slice of the list when the pinned explanation is open. */
+    min-height: 96px;
+  }
+
+  .layer-menu-body {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .layer-menu-category {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .layer-menu-category:last-child {
+    border-bottom: 0;
+  }
+
+  .layer-menu-category-toggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 2px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .layer-menu-category-toggle:focus-visible {
+    border-radius: 8px;
+    outline: 1px solid var(--cyan);
+    outline-offset: 2px;
+  }
+
+  .layer-menu-category-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--cyan) 10%, transparent);
+    color: var(--cyan);
+  }
+
+  .layer-menu-category-copy {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .layer-menu-category-name {
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow: hidden;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .layer-menu-category-count {
+    display: inline-flex;
+    flex: none;
+    width: fit-content;
+    min-width: 20px;
+    height: 20px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text) 7%, transparent);
+    color: var(--muted-bright);
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .layer-menu-category-chevron {
+    flex: none;
+    color: var(--muted);
+    transition: transform 140ms ease;
+  }
+
+  .layer-menu-category.is-active .layer-menu-category-chevron {
+    transform: rotate(180deg);
+  }
+
+  .layer-menu-category-body,
+  .layer-menu-search-category {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .layer-menu-category-body {
+    display: none;
+    padding: 0 2px 12px;
+  }
+
+  .layer-menu-category.is-active .layer-menu-category-body {
+    display: block;
+  }
+
+  .layer-menu-groups {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .layer-menu-column {
+    width: 100%;
+  }
+
+  .layer-menu-group {
+    width: 100%;
+    margin: 0;
+  }
+
+  /* The fixed corner watermark belongs to the desktop panel. On a phone each open
+     category carries its own icon at the end of its content instead. */
+  .layer-menu-watermark {
+    display: none;
+  }
+
+  .layer-menu-category-watermark {
+    display: grid;
+    z-index: 0;
+  }
+
+  .layer-menu-category-body .layer-menu-groups {
+    position: relative;
+    z-index: 1;
+  }
+
+  .layer-menu-search-category .layer-menu-groups {
+    position: relative;
+    z-index: 1;
+  }
+
+  .layer-menu-info {
+    display: inline-flex;
+  }
+
+  .layer-menu-hover {
+    display: none;
+  }
+
+  /* Pinned explanation: outside the scroll container, so it never moves with the list.
+     The body above shrinks by exactly its height. */
+  .layer-menu-description {
+    position: relative;
+    z-index: 2;
+    display: block;
+    flex: none;
+    padding: 12px 14px 14px;
+    border-top: 1px solid var(--line);
+    background: var(--panel-strong);
+  }
+
+  .layer-menu-description-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 6px;
+  }
+
+  .layer-menu-description-name {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    color: rgb(19, 87, 99);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .layer-menu-description-close {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .layer-menu-description-close:hover,
+  .layer-menu-description-close:focus-visible {
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    color: var(--text);
+    outline: none;
+  }
+
+  .layer-menu-description-text {
+    margin: 0;
+    color: var(--muted-bright);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+
+  /* The menu is only as wide as the room between the layer name and the right edge,
+     so a long item wraps rather than running out of the popup. */
+  .layer-menu-item {
+    white-space: normal;
+  }
+
+  .layer-menu-item-label {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .layer-menu-tab-label {
+    display: none;
+  }
+
+  .layer-menu-tab-short {
+    display: inline;
+  }
+}
+
+
+/* The layer's own loading indicator, between the name and the chevron.
+
+   It reports the wait on the frame under the playhead -- the same wait the legend's status
+   line names -- rather than the background prefetch of the rest of the run. A spinner that
+   outlived the picture would still be turning with a finished map. */
+.map-layer-spinner {
+  position: absolute;
+  top: 50%;
+  right: 2.1rem;
+  margin-top: -7.5px;
+  color: #0b0d10;
+  opacity: 0.7;
+  pointer-events: none;
+  animation: map-loading-spin 1.1s linear infinite;
+}
+
+/* Room for the spinner and the chevron while it is there, so the name does not run under
+   the icon it is waiting beside. */
+.map-layer-picker.is-loading .map-layer-name {
+  padding-right: 3.6rem;
+}
+
+/* The explanation sits next to the thing it explains, at the size of a thing you can
+   decide to press. */
+.map-layer-info {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+  width: 36px;
+  height: 36px;
+  font: inherit;
+  color: #0b0d10;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.map-layer-info:hover,
+.map-layer-info:focus-visible {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.map-layer-info:focus-visible {
+  outline: 2px solid #0b0d10;
+  outline-offset: 2px;
+}
+
+.debug-group {
+  margin-bottom: 0.6rem;
+}
+
+.debug-basemap {
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+}
+
+.basemap-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 0 100%;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+
+.basemap-switch-label {
+  flex: 0 0 auto;
+  font-size: 9px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.basemap-switch .field-select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.status-card-topline,
+.source-row,
+.analysis-footer,
+.timeline-left,
+.map-engine,
+.overview-location,
+.legend-title,
+.status-live,
+.live-pill,
+.forecast-horizon,
+.section-heading,
+.range-label,
+.modal-icon {
+  display: flex;
+  align-items: center;
+}
+
+.brand-mark {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--cyan) 40%, transparent);
+  border-radius: 10px;
+  color: var(--cyan);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--blue) 28%, transparent), color-mix(in srgb, var(--cyan) 8%, transparent));
+  box-shadow: 0 0 22px color-mix(in srgb, var(--cyan) 16%, transparent);
+}
+
+.brand-copy {
+  min-width: 0;
+}
+
+.brand-name {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+}
+
+.brand-subtitle {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.live-pill {
+  gap: 7px;
+  padding: 6px 10px;
+  border: 1px solid color-mix(in srgb, var(--green) 22%, transparent);
+  border-radius: 999px;
+  color: var(--green);
+  background: color-mix(in srgb, var(--green) 8%, transparent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 10%, transparent), 0 0 12px var(--green);
+}
+
+.muted-label {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-button,
+.modal-close {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--muted-bright);
+  background: transparent;
+  cursor: pointer;
+  transition: 160ms ease;
+}
+
+.icon-button:hover,
+.modal-close:hover {
+  border-color: var(--line-bright);
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 8%, transparent);
+}
+
+.avatar {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--cyan) 30%, transparent);
+  border-radius: 50%;
+  color: var(--text);
+  background: color-mix(in srgb, var(--blue) 16%, transparent);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.workspace {
+  position: relative;
+  display: grid;
+  /* One column. There used to be a 370px column beside the map, which meant the map
+     was 370px narrower than the screen at every size, and on a phone the whole
+     layout had to be unstacked and rewritten. Everything the column held now either
+     floats over the map or hides in the details drawer, so the map gets the width. */
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+/* While the run manifest and frames load, the basemap is already usable, so
+   only the pieces derived from the forecast seed are held back. */
+.workspace.is-loading .wind-overlay,
+.workspace.is-loading .map-status-card,
+.workspace.is-loading .overview-panel,
+.workspace.is-loading .analysis-panel {
+  opacity: 0;
+}
+
+.wind-overlay,
+.map-status-card,
+.overview-panel,
+.analysis-panel {
+  transition: opacity 260ms ease;
+}
+
+.map-loading-bar {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  width: 34%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  animation: map-loading-sweep 1.5s ease-in-out infinite;
+}
+
+.live-pill-spinner {
+  animation: map-loading-spin 1.1s linear infinite;
+}
+
+@keyframes map-loading-sweep {
+  0% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(290%);
+  }
+}
+
+@keyframes map-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-loading-bar,
+  .cyclone-loading-spinner,
+  .live-pill-spinner,
+  .map-layer-spinner {
+    animation: none;
+  }
+}
+
+/* The cyclone panel while the run is still arriving. A spinner rather than the "no
+   cyclones" sentence, because an empty storm list is also what a run with no cyclones
+   looks like, and the sentence would state a conclusion the app has not earned yet. */
+.cyclone-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--ink-dim);
+}
+
+.cyclone-loading-spinner {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--cyan);
+  animation: map-loading-spin 1.1s linear infinite;
+}
+
+.side-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.locale-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.locale-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.locale-field select {
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel-strong);
+  color: var(--text);
+  font-size: 11px;
+}
+
+/* City names are drawn as DOM text rather than a MapLibre symbol layer, because
+   the glyph host behind the basemap serves no CJK coverage. See CityLabels. */
+.city-labels {
+  position: absolute;
+  z-index: 12;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* A marker is positioned at the city itself; the dot is centred on that point and
+   the text is offset beside it, so the name stays tied to its location when the
+   layer underneath stops giving any other reference. */
+.city-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: none;
+}
+
+.city-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border: 1px solid var(--label-dot-ring);
+  border-radius: 50%;
+  background: var(--label-dot);
+  box-sizing: border-box;
+}
+
+.city-label {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  /* No plate. The label used to sit on a 74%-opaque white pill, which covered the
+     wind field under it and read as a chip floating over the map rather than as a
+     name. Dark text with a light outline sits on any part of the ramp without
+     hiding any of it, and it is the same trick a printed weather chart uses. */
+  background: none;
+  color: var(--label-ink);
+  /* Set in JS as well, because the collision boxes are built here from these
+     numbers and a box sized for one weight would reject a label drawn at another. */
+  font-size: 14px;
+  /* Normal weight. Bold was a bad idea against a moving field: the extra stem
+     thickness plus the outline left no counter left in the glyph, so the letters
+     filled in and read as a soft grey smudge rather than as text. A name has to be
+     legible first and distinctive second. */
+  font-weight: 400;
+  line-height: 18px;
+  white-space: nowrap;
+  /* The stroke is the outline that replaces the plate, so it has to be there. Two
+     pixels rather than three, because stroke is painted centred on the glyph edge
+     and a wide one eats into the counters: 3px on 14px type closed the bowls of
+     the a and the g, which is what made it look blurred rather than outlined. */
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px var(--label-outline);
+  /* The dark theme swaps ink and outline through --label-ink and --label-outline,
+     because which one has to be light depends on the ramp underneath. */
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.5);
+}
+
+.map-panel {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--panel-sunken);
+}
+
+.map-stage,
+.map-container,
+.wind-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.map-stage {
+  isolation: isolate;
+}
+
+/* The chart-like latitude/longitude ruler along the desktop map edges. It is deliberately
+   type and small ticks rather than a graticule across the field: the map is for reading
+   weather, not for measuring a grid cell. The safe frame is computed in JS so the labels
+   stop at the title, advisory card and bottom strip. */
+.map-edge-ruler {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.map-edge-ruler-label {
+  position: absolute;
+  display: block;
+  color: #0b0d10;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 2px 0 rgba(255, 255, 255, 0.92),
+    0 3px 3px rgba(255, 255, 255, 0.55);
+}
+
+.map-edge-ruler-label > span:last-child {
+  display: block;
+}
+
+.map-edge-ruler-label.is-longitude {
+  transform: translateX(-50%);
+}
+
+.map-edge-ruler-label.is-latitude {
+  transform: translateY(-50%);
+}
+
+.map-edge-ruler-label.is-latitude > span:last-child {
+  padding-left: 6px;
+}
+
+.map-edge-ruler-tick {
+  position: absolute;
+  display: block;
+  background: #0b0d10;
+  opacity: 0.72;
+  box-shadow: 0 2px 0 rgba(255, 255, 255, 0.92);
+}
+
+.map-edge-ruler-label.is-longitude .map-edge-ruler-tick {
+  left: 50%;
+  top: 100%;
+  width: 1px;
+  height: 3px;
+}
+
+.map-edge-ruler-label.is-latitude .map-edge-ruler-tick {
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 1px;
+}
+
+@media (max-width: 760px) {
+  .map-edge-ruler {
+    display: none;
+  }
+}
+
+.map-container {
+  z-index: 1;
+}
+
+.wind-overlay {
+  z-index: 2;
+  pointer-events: none;
+
+  mix-blend-mode: screen;
+}
+
+.wind-overlay.is-hidden {
+  visibility: hidden;
+}
+
+.map-panel {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--panel-sunken);
+}
+
+.map-container .maplibregl-canvas {
+  transition: opacity 220ms ease-out;
+}
+
+.maplibregl-ctrl-group {
+  overflow: hidden;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+  background: var(--panel) !important;
+  box-shadow: 0 8px 20px var(--shadow-raised) !important;
+}
+
+.maplibregl-ctrl-group button {
+  filter: invert(1) brightness(1.6);
+}
+
+.glass-card {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: 0 12px 36px var(--shadow-raised), inset 0 1px 0 color-mix(in srgb, var(--text) 7%, transparent);
+  backdrop-filter: blur(16px);
+}
+
+.map-status-card {
+  position: absolute;
+  z-index: 5;
+  top: 76px;
+  left: 14px;
+  width: 220px;
+  padding: 14px 15px;
+  border-radius: 13px;
+}
+
+.status-card-topline {
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.eyebrow {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.status-live {
+  gap: 4px;
+  color: var(--green);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.status-value {
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.status-detail {
+  overflow: hidden;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+
+.status-metrics div {
+  display: grid;
+  gap: 3px;
+}
+
+.status-metrics span {
+  color: var(--muted);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.status-metrics strong {
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* The scale, with nothing else on it.
+
+   It lives bottom-right because that is where the attribution is, and the two belong
+   together: one is the licence the map is shown under, the other is the numbers on the
+   colours. A reader who looks in one corner finds both.
+
+/* The scale, as one horizontal strip along the bottom of the screen, under the timeline.
+
+   Unit on the left, the ramp and its numbers on the right. It was a 168px card in the
+   bottom-right corner beside the attribution, with the unit stacked above the ramp and the
+   numbers below it -- three rows for two pieces of information, in the corner where the
+   licence lives, which is not where a reader goes looking for the scale.
+
+   Under the timeline rather than beside it. The two are read together: the playhead says
+   which hour the reader is looking at and the colours are that hour, and stacking them puts
+   one directly above the other in one glance. The timeline is lifted clear of the bottom
+   edge to sit above this strip, and both are anchored to the bottom. */
+/* The scrubber and the scale, stacked at the bottom-left.
+
+   One flex column rather than two boxes each pinned to the bottom edge by an offset. The
+   scale's height is not a constant: it grows when a frame fails and says so, and shrinks
+   back when it recovers, so a timeline at a fixed distance above the bottom edge sits on
+   top of it exactly when there is something to read, which is the one time it must not. */
+.map-bottom-strip {
+  position: absolute;
+  z-index: 20;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: auto;
+  pointer-events: none;
+}
+
+.map-bottom-strip > * {
+  pointer-events: auto;
+}
+
+/* The wash behind the timeline. Full width, strongest at the screen bottom and gone just
+   above the bar, so the white controls have a ground without fogging the map. It is below
+   the cyclone panel and the strip, and above the map itself.
+
+   It is a wash, not a plate: at the line the gradient is half transparent, and the colour
+   above it has gone by the top of the band. The bottom edge is only a little deeper than
+   the line, which is what keeps the day labels legible without putting a dark bar under a
+   map the reader is trying to read. */
+.timeline-scrim {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* The bar and its day labels, plus a short falloff above them. The safe-area inset is in
+     the height because the strip it backs is pushed up by that much on a phone. */
+  height: calc(64px + env(safe-area-inset-bottom));
+  pointer-events: none;
+  background: linear-gradient(
+    to top,
+    rgba(11, 13, 16, 0.58) 0%,
+    rgba(11, 13, 16, 0.5) 80%,
+    rgba(11, 13, 16, 0) 100%
+  );
+}
+
+.map-legend {
+  display: flex;
+  align-items: flex-start;
+  /* Above the timeline in the bottom strip, at its left edge. The normal legend is not a
+     card: only the colour bar and its unit are drawn. */
+  order: -1;
+  align-self: flex-start;
+  width: auto;
+  max-width: none;
+  padding: 0;
+  border-radius: 10px;
+}
+
+/* The status sentence is the one state that still needs a plate. */
+.map-legend.glass-card {
+  align-items: center;
+  width: min(560px, calc(100vw - 28px));
+  padding: 7px 12px 8px;
+}
+
+/* The track layer has no scalar ramp, so its legend is the key to the coloured lines. */
+.map-legend.forecast-track-legend {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  width: min(560px, calc(100vw - 28px));
+  padding: 7px 12px 8px;
+}
+
+.forecast-track-legend-title {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.forecast-track-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 11px;
+}
+
+.forecast-track-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.forecast-track-legend-swatch {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(11, 13, 16, 0.18);
+}
+
+.forecast-track-legend-spread {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.forecast-track-legend-spread-line {
+  width: 18px;
+  height: 1px;
+  flex: none;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.forecast-track-legend-empty {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* Desktop gets the full source legend docked at the bottom-left; the compact horizontal
+   key above is the phone's replacement for it, where the card would cover the map. */
+@media (min-width: 761px) {
+  .map-legend.forecast-track-legend {
+    display: none;
+  }
+}
+
+.radar-legend .legend-unit {
+  padding-left: 1px;
+  padding-right: 1px;
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+.satellite-settings-controls {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.settings-section-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 2px;
+}
+
+.settings-section-heading .eyebrow {
+  font-size: 11px;
+}
+
+.settings-section-heading strong {
+  color: var(--muted-bright);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.satellite-settings-options {
+  margin-top: 4px;
+}
+
+.satellite-settings-opacity {
+  margin-top: 4px;
+}
+
+.satellite-settings-note {
+  margin-top: 4px;
+}
+
+.satellite-settings-note.is-failed {
+  color: var(--danger, #ff8a8a);
+}
+
+.satellite-settings-note.is-warning {
+  color: #b98924;
+}
+
+.satellite-settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 4px;
+}
+
+.satellite-settings-actions .cyclone-step-button {
+  min-width: 0;
+}
+
+/* Replaces the ramp and its ticks while the frame is missing, failed or genuinely empty.
+   A ramp next to a map showing a different hour describes that other hour. */
+.layer-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  min-height: 34px;
+  padding: 8px 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-dim);
+}
+
+.layer-status-text {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.layer-status.is-failed .layer-status-text {
+  color: #b4301f;
+}
+
+.layer-status-hint {
+  flex: 1 1 100%;
+  opacity: 0.75;
+}
+
+.layer-retry {
+  flex: 0 0 auto;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.layer-retry:hover {
+  background: rgb(0 0 0 / 6%);
+}
+
+/* The clicked layer's figure. It sits at the top of the probe because it is the answer to
+   the click; the wind that used to be the only answer now follows it, smaller, as context
+   for whatever else the reader is looking at. */
+.probe-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  margin: 0.15rem 0 0.4rem;
+}
+
+.probe-reading-layer {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.probe-reading-value {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.probe-reading-unit {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* The vertical scale. The head is the ramp's low colour and the foot its high colour;
+   the unit label sits in the same low colour at the top, so the two read as one cap.
+   The numbers sit on the colours themselves rather than in a column beside them. */
+.legend-vertical {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 36px;
+  /* The coloured head and foot replace the old transparent padding. They keep the bar
+     clear of the layer controls above and the timeline below, and a touch translucent
+     so the map stays faintly present behind the ramp. */
+  padding: 0;
+  opacity: 0.9;
+}
+
+/* A masked single-hue ramp has no colour at its low end: the unit header and the first
+   band are the map. The bar's edge is therefore invisible exactly where the reader starts
+   reading it, and white numbers on an unknown background have no block to belong to. A
+   hairline in the title row's white halo gives the legend an outline without giving it a
+   plate; the dark outer pixel keeps the light edge visible over a pale basemap. */
+.legend-vertical.is-transparent-low {
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.72),
+    0 0 0 1px rgba(11, 13, 16, 0.14);
+}
+
+/* A transparent scale needs a backing of its own. Without it the empty band, and the
+   transparent low end of the ribbon ramp, take on the map underneath: a blue sea makes
+   the zero band look like a trough and a dark ridge makes the low end look absent. White
+   is the least confusing backing for both. */
+.legend-vertical.is-transparent-low,
+.legend-vertical.is-transparent-middle {
+  background-color: #fff;
+  /* The whole legend's 0.9 veil was there to let the map show through the ramp; with a
+     white backing the transparent band must be white, not a 10% tint of the sea. */
+  opacity: 1;
+}
+
+.legend-vertical.is-transparent-low .legend-gradient,
+.legend-vertical.is-transparent-middle .legend-gradient {
+  background-color: #fff;
+}
+
+/* The low-transparent header and its first tick sit on the white backing, so white type
+   would disappear. The remaining ticks stay white over the coloured part of the ramp. */
+.legend-vertical.is-transparent-low .legend-unit {
+  color: #0b0d10;
+  text-shadow: none;
+}
+
+.legend-vertical.is-transparent-low .legend-labels span:first-child,
+.legend-labels span.is-neutral {
+  color: #0b0d10;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(255, 255, 255, 0.9);
+}
+
+/* A signed anomaly ramp is transparent in the middle rather than at its start. Both ends
+   are real colours, so the bar has a solid head and foot; the outline is what keeps the
+   empty band from reading as a missing piece of the scale. */
+.legend-vertical.is-transparent-middle {
+  border-radius: 5px;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.72),
+    0 0 0 1px rgba(11, 13, 16, 0.14);
+}
+
+/* The upper/low-end colour, above the unit header in every legend. */
+.legend-head {
+  width: 100%;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 4px 4px 0 0;
+}
+
+/* The lower/high-end colour, below the gradient in every legend. */
+.legend-foot {
+  width: 100%;
+  height: 14px;
+  flex: 0 0 14px;
+  border-radius: 0 0 4px 4px;
+}
+
+/* The physical meaning of a signed ramp's two ends. The bar itself is only 36px,
+   so the words sit just outside it: top-right is the cool/negative end and
+   bottom-right the warm/positive end. The shadow is what keeps white type legible
+   over both a pale sea and a dark field. */
+.legend-sign {
+  position: absolute;
+  /* Flush with the bar's right edge rather than floating six pixels away, so
+     the translucent tab reads as part of the legend. The left corners are
+     square where it meets the bar; only the outer right edge is rounded. */
+  left: 100%;
+  /* Inline `top` is the first/last tick's position, so the word shares the
+     number's centre line instead of sitting at the bar's absolute end. */
+  transform: translateY(-50%);
+  padding: 2px 12px 2px 8px;
+  border-radius: 0 3px 3px 0;
+  /* A solid tab reads as a UI chip; fading the far edge lets the map through
+     while the text stays on the darker, legend-side half. */
+  background: linear-gradient(
+    to right,
+    rgba(11, 13, 16, 0.4) 0%,
+    rgba(11, 13, 16, 0.22) 55%,
+    rgba(11, 13, 16, 0) 100%
+  );
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  text-shadow:
+    0 1px 1px rgba(0, 0, 0, 0.85),
+    0 0 3px rgba(0, 0, 0, 0.45);
+}
+
+.legend-unit {
+  width: 100%;
+  padding: 5px 4px;
+  border-radius: 0;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 0 1px #000,
+    0 1px 2px rgba(0, 0, 0, 0.95),
+    0 0 4px rgba(0, 0, 0, 0.65);
+}
+
+/* "Δgpm" is a couple of pixels wider than the 36px column at the default padding; the
+   anomaly header gives up the padding rather than truncating the delta. */
+.legend-unit.is-anomaly {
+  padding-left: 2px;
+  padding-right: 2px;
+  letter-spacing: 0;
+}
+
+.legend-gradient {
+  position: relative;
+  width: 100%;
+  height: 45vh;
+  /* The head and foot own the outer corners; square joins keep the bar continuous. */
+  border-radius: 0;
+  /* The gradient is supplied inline from the palette. */
+  background-color: transparent;
+}
+
+.legend-labels {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.legend-labels span {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  font-weight: 600;
+  /* The numbers sit on the colours, and a yellow or orange band gives white type almost
+     no contrast of its own. A tight black edge plus a soft halo holds on every ramp;
+     the halo alone left the glyph cores washed out on the brightest bands. */
+  text-shadow:
+    0 0 1px #000,
+    0 1px 2px #000,
+    0 0 3px rgba(0, 0, 0, 0.95),
+    0 0 6px rgba(0, 0, 0, 0.8);
+}
+
+/* The live mask threshold, marked on the number rather than in a second colour. */
+.legend-labels span.is-threshold {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 700;
+}
+
+/* The wind categories, on the right of the ticks they name. The scale is the place the
+   numbers become decisions, but the names are too wide to sit inside a 36px bar all the
+   time; they appear while the pointer is on it. Black on the map with the title row's
+   white halo, so they read over the field as well as over the bar. */
+.legend-categories {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.legend-vertical:hover .legend-categories,
+.legend-vertical:focus-within .legend-categories {
+  opacity: 1;
+}
+
+.legend-category {
+  position: absolute;
+  left: calc(100% + 8px);
+  transform: translateY(-50%);
+  white-space: nowrap;
+  color: #0b0d10;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 1),
+    0 0 5px rgba(255, 255, 255, 0.95),
+    0 0 9px rgba(255, 255, 255, 0.8),
+    0 1px 3px rgba(255, 255, 255, 0.9);
+}
+
+@media (max-width: 760px) {
+  /* There is no hover on a phone, and the scale is flush to the right edge; a label
+     hanging off that edge would be half a word. */
+  .legend-categories {
+    display: none;
+  }
+}
+
+
+
+.legend-particle {
+  width: 12px;
+  height: 2px;
+  border-radius: 99px;
+  background: #ffffff;
+  box-shadow: 0 0 7px rgba(255, 255, 255, 0.72);
+}
+
+.map-probe {
+  position: absolute;
+  z-index: 14;
+  /* Left, under the title. It used to sit on the right, where the floating cyclone
+     panel now lives, so the two overlapped and the probe's own buttons ended up
+     underneath the panel. */
+  left: 14px;
+  top: 112px;
+  width: 224px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  /* It followed the pointer before, so nothing on it needed to be clickable and the
+     card let clicks through to the map underneath. Now it is opened by a click and
+     has buttons of its own, so it has to take its own pointer events. */
+  pointer-events: auto;
+}
+
+/* The label, the lead time, then the close button pushed to the far end. space-between was
+   the old arrangement and it put the lead time in the middle of the card, where it read as
+   a caption for nothing rather than as part of "point probe, 48 hours". */
+.probe-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.probe-heading > span:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.probe-heading > .probe-close {
+  margin-left: auto;
+}
+
+.probe-speed {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.probe-speed strong {
+  color: var(--text);
+  font-size: 25px;
+  letter-spacing: -0.04em;
+}
+
+.probe-speed span {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.probe-direction {
+  margin-top: 2px;
+  color: var(--cyan);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.probe-location,
+.probe-meta {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.probe-location {
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.probe-coarse {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.probe-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.probe-button {
+  pointer-events: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-strong);
+  color: var(--text);
+  font: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.probe-button:hover {
+  border-color: var(--cyan);
+  color: var(--cyan);
+}
+
+.probe-button.is-quiet {
+  color: var(--muted);
+}
+
+.probe-marker {
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+
+.probe-marker-label {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.probe-marker-coord {
+  margin-top: 3px;
+  color: var(--cyan);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.probe-separation {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.probe-separation strong {
+  color: var(--text);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.probe-marker-missing {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
+  font-style: italic;
+}
+
+.probe-meta {
+  color: var(--muted);
+}
+
+
+.probe-empty {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.storm-track-overlay {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.storm-track-overlay path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.track-overlay-observed-glow {
+  stroke: #f8fafc;
+  stroke-width: 5.5;
+  stroke-opacity: 0.5;
+}
+
+.track-overlay-observed-line {
+  stroke: #0b1220;
+  stroke-width: 2.2;
+  stroke-opacity: 0.98;
+}
+
+.track-overlay-forecast-glow {
+  stroke: #0b1220;
+  stroke-width: 5;
+  stroke-opacity: 0.55;
+  stroke-dasharray: 10 5;
+}
+
+.track-overlay-forecast-line {
+  stroke: #f8fafc;
+  stroke-width: 2;
+  stroke-opacity: 0.98;
+  stroke-dasharray: 10 5;
+}
+
+.track-overlay-observed-dot {
+  fill: #0b1220;
+  stroke: #f8fafc;
+  stroke-width: 1.4;
+}
+
+.track-overlay-satellite-dot {
+  fill: #67e8f9;
+  stroke: #0b1220;
+  stroke-width: 1.8;
+}
+
+.track-overlay-forecast-dot {
+  fill: #f8fafc;
+  stroke: #0b1220;
+  stroke-width: 1.2;
+}
+
+.track-overlay-current {
+  fill: #f97316;
+  stroke: #fff7ed;
+  stroke-width: 1.8;
+  filter:
+    drop-shadow(0 0 1px rgba(0, 0, 0, 0.9))
+    drop-shadow(0 0 4px rgba(249, 115, 22, 0.85));
+  animation: track-current-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes track-current-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track-overlay-current {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* The date, category and wind written beside a track point.
+
+   The labels are a DOM overlay rather than a MapLibre symbol layer because the basemap's
+   glyph host has no CJK coverage. Black ink with a white outline is the same treatment a
+   printed weather chart uses: it sits on any part of the ramp without needing a plate that
+   would hide the field under it. */
+.track-point-labels {
+  position: absolute;
+  z-index: 11;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* The other way back into an advisory, once the panel is closed: the storm picker's
+   corner button.
+
+   Styled as the info icon at the other end of the title row: no plate, the glyph's own
+   white halo, and the same 36px round hit area with a translucent wash on hover. The
+   typhoon is the storm markers' glyph, so the two routes into the same advisory are
+   recognisably the same thing. */
+.storm-picker-button {
+  position: absolute;
+  z-index: 20;
+  top: 20px;
+  right: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font: inherit;
+  color: #0b0d10;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  filter: var(--map-halo);
+  transition: background 120ms ease;
+}
+
+.storm-picker-button:hover,
+.storm-picker-button:focus-visible {
+  background: rgba(255, 255, 255, 0.38);
+}
+
+.storm-picker-button:focus-visible {
+  outline: 2px solid #0b0d10;
+  outline-offset: 2px;
+}
+
+.storm-picker-button-glyph {
+  display: block;
+}
+
+/* The way back into the advisory panel, while it is closed.
+
+   One marker per storm at the hour on screen, over the wind canvas and the track SVGs.
+   The glyph is centred on the storm's position and the name runs to its right; there is
+   no chip behind them, so the map is not covered by a row of white pills and the icon
+   itself is the thing the reader aims at. The name keeps the title row's white halo, which
+   is what makes dark text legible over the field without a plate. */
+.storm-markers {
+  position: absolute;
+  z-index: 12;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.storm-marker {
+  --storm-marker-icon-size: 16px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  /* Transparent room around the glyph and name; it makes the marker easier to hit
+     without drawing a chip. The glyph stays centred on the storm because the button's
+     horizontal transform is still half its width. */
+  padding: 5px 6px 5px 0;
+  appearance: none;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #0b0d10;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  /* Placed by StormMarkers on the first layout pass and on every camera move. The
+     glyph, not the whole name row, is what the transform centres on the storm. */
+  transform: translate(-9999px, -9999px);
+}
+
+.storm-marker:hover,
+.storm-marker:focus-visible {
+  background: none;
+  border-color: transparent;
+}
+
+.storm-marker:hover .storm-marker-name,
+.storm-marker:focus-visible .storm-marker-name {
+  text-decoration: underline;
+}
+
+.storm-marker:focus-visible {
+  outline: 2px solid #0b0d10;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.storm-marker-glyph {
+  flex: none;
+  width: var(--storm-marker-icon-size);
+  height: var(--storm-marker-icon-size);
+  color: #0e7490;
+  filter:
+    drop-shadow(0 0 2px rgba(255, 255, 255, 1))
+    drop-shadow(0 0 5px rgba(255, 255, 255, 0.9));
+}
+
+.storm-marker-name {
+  color: #0b0d10;
+  text-shadow:
+    0 0 2px rgba(255, 255, 255, 1),
+    0 0 5px rgba(255, 255, 255, 0.96),
+    0 0 11px rgba(255, 255, 255, 0.85),
+    0 1px 3px rgba(255, 255, 255, 0.9);
+}
+
+.track-point-label {
+  position: absolute;
+  display: none;
+  color: #0b1220;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke fill;
+  -webkit-text-stroke: 2px rgb(255 255 255 / 0.98);
+  text-shadow:
+    0 1px 0 #fff,
+    0 2px 3px rgb(255 255 255 / 0.98),
+    0 3px 6px rgb(255 255 255 / 0.9);
+}
+
+.track-point-label span {
+  display: block;
+}
+
+.track-point-label-time {
+  font-weight: 700;
+}
+
+.track-point-label-category {
+  font-weight: 600;
+}
+
+.track-point-label-wind {
+  font-weight: 600;
+}
+
+.track-point-label-trend {
+  font-weight: 600;
+  font-variant-emoji: text;
+}
+
+.track-point-label.is-left {
+  text-align: right;
+}
+
+.track-point-label.is-model {
+  color: #f8fafc;
+  -webkit-text-stroke: 0;
+  text-shadow:
+    0 0 2px #0b1220,
+    0 1px 2px #0b1220,
+    0 2px 4px rgb(0 0 0 / 0.95),
+    0 3px 7px rgb(0 0 0 / 0.85);
+}
+
+@media (max-width: 760px) {
+  .track-point-label {
+    font-size: 12px;
+    -webkit-text-stroke-width: 1.8px;
+  }
+
+  .track-point-label.is-model {
+    -webkit-text-stroke-width: 0;
+  }
+}
+
+/* The card at a point on the selected storm's track.
+
+   A tap opens it. The date and the wind are the answer a reader is looking for at a
+   fixed point; the category is a claim only an agency makes at some points, so its row
+   is absent rather than empty when there is none.
+
+   The element is moved out of the map container into the stage so it can sit above the
+   particle canvas (2) and the SVG track overlay (3); 12 also clears the point labels at
+   11, because the card is the answer to the click and nothing should draw over it. */
+.map-stage > .maplibregl-popup.track-point-popup-shell {
+  z-index: 12;
+}
+
+.track-point-popup-shell .maplibregl-popup-content {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-strong);
+  box-shadow: var(--shadow-panel);
+  color: var(--text);
+}
+
+.track-point-popup-shell .maplibregl-popup-close-button {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 0 9px 0 0;
+  color: var(--muted);
+  font-size: 17px;
+  line-height: 1;
+}
+
+.track-point-popup-shell .maplibregl-popup-close-button:hover {
+  background: var(--panel-sunken);
+  color: var(--text);
+}
+
+.track-point-popup-shell.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.track-point-popup-shell.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.track-point-popup-shell.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: var(--panel-strong);
+}
+
+.track-point-popup-shell.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.track-point-popup-shell.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.track-point-popup-shell.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: var(--panel-strong);
+}
+
+.track-point-popup-shell.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--panel-strong);
+}
+
+.track-point-popup-shell.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--panel-strong);
+}
+
+.track-point-popup {
+  min-width: 156px;
+  padding-right: 10px;
+}
+
+.track-point-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.track-point-phase {
+  color: var(--cyan);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.track-point-name {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track-point-time {
+  display: block;
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.track-point-figures {
+  display: grid;
+  gap: 3px;
+  margin: 8px 0 0;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+}
+
+.track-point-figure {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.track-point-figure dt {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.track-point-figure dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.track-point-empty {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+  font-style: italic;
+}
+
+.map-engine {
+  position: absolute;
+  z-index: 5;
+  right: 14px;
+  bottom: 88px;
+  gap: 9px;
+  padding: 9px 12px 9px 9px;
+  border-radius: 11px;
+}
+
+.engine-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 12%, transparent);
+}
+
+.map-engine div:last-child {
+  display: grid;
+  gap: 2px;
+}
+
+.map-engine strong {
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.map-engine span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.map-error {
+  position: absolute;
+  z-index: 6;
+  /* Clear of the focus control, which sits in this corner at top 14 and is 32px
+     tall. The banner used to share the corner with it and the toggle sat on top,
+     since the toggle carries a higher z-index. */
+  top: 58px;
+  right: 14px;
+  display: flex;
+  max-width: 300px;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-color: color-mix(in srgb, var(--orange) 35%, transparent);
+  border-radius: 10px;
+  color: color-mix(in srgb, var(--orange) 55%, var(--text));
+  font-size: 10px;
+}
+
+.side-panel {
+  z-index: 10;
+  min-height: 0;
+  padding: 18px 16px 22px;
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--panel), var(--panel));
+  scrollbar-color: var(--line-bright) transparent;
+  scrollbar-width: thin;
+}
+
+.side-panel::-webkit-scrollbar {
+  width: 5px;
+}
+
+.side-panel::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: var(--line-bright);
+}
+
+.panel {
+  margin-bottom: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: linear-gradient(145deg, var(--panel), var(--panel));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.overview-panel {
+  padding: 18px;
+  border-color: color-mix(in srgb, var(--cyan) 16%, transparent);
+  background: radial-gradient(circle at 90% 0%, color-mix(in srgb, var(--blue) 17%, transparent), transparent 44%), linear-gradient(145deg, var(--panel), var(--panel));
+}
+
+.panel-heading,
+.section-heading {
+  justify-content: space-between;
+}
+
+.panel-heading h1,
+.section-heading h2,
+.about-modal h2 {
+  margin: 3px 0 0;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.section-heading h2 {
+  font-size: 14px;
+  letter-spacing: -0.02em;
+}
+
+.weather-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--cyan) 18%, transparent);
+  border-radius: 11px;
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 9%, transparent);
+}
+
+.overview-location {
+  gap: 6px;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin-top: 17px;
+}
+
+.metric-card {
+  display: grid;
+  min-height: 89px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.metric-card > span {
+  color: var(--muted);
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.metric-card strong {
+  align-self: end;
+  color: var(--text);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+}
+
+.metric-card strong small {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.metric-card em {
+  color: color-mix(in srgb, var(--cyan) 70%, var(--text));
+  font-size: 9px;
+  font-style: normal;
+}
+
+.metric-primary {
+  border-color: color-mix(in srgb, var(--cyan) 20%, transparent);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--blue) 18%, transparent), color-mix(in srgb, var(--bg) 60%, transparent));
+}
+
+.source-row {
+  justify-content: space-between;
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.source-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 7px;
+  border: 1px solid color-mix(in srgb, var(--cyan) 18%, transparent);
+  border-radius: 6px;
+  color: color-mix(in srgb, var(--cyan) 70%, var(--text));
+  background: color-mix(in srgb, var(--cyan) 8%, transparent);
+}
+
+.count-badge {
+  display: grid;
+  min-width: 23px;
+  height: 23px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--cyan) 20%, transparent);
+  border-radius: 7px;
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 8%, transparent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.storm-list {
+  display: grid;
+  gap: 5px;
+  margin-top: 13px;
+}
+
+.storm-row {
+  display: grid;
+  grid-template-columns: 7px minmax(0, 1fr) auto 14px;
+  gap: 9px;
+  align-items: center;
+  width: 100%;
+  padding: 9px 7px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  text-align: left;
+  background: transparent;
+  cursor: pointer;
+  transition: 150ms ease;
+}
+
+.storm-row:hover,
+.storm-row.is-selected {
+  border-color: color-mix(in srgb, var(--cyan) 19%, transparent);
+  background: color-mix(in srgb, var(--blue) 10%, transparent);
+}
+
+.storm-status {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 9px color-mix(in srgb, var(--orange) 80%, transparent);
+}
+
+.storm-row-copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.storm-row-copy strong {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.storm-row-copy span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.storm-row-value {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.row-chevron {
+  color: var(--muted);
+}
+
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 0;
+  border: 0;
+  color: color-mix(in srgb, var(--cyan) 70%, var(--text));
+  background: transparent;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  color: color-mix(in srgb, var(--cyan) 70%, var(--text));
+}
+
+.ai-orb {
+  display: grid;
+  width: 27px;
+  height: 27px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--purple) 30%, transparent);
+  border-radius: 50%;
+  color: color-mix(in srgb, var(--purple) 70%, var(--text));
+  background: color-mix(in srgb, var(--purple) 13%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--purple) 18%, transparent);
+}
+
+.analysis-headline {
+  margin-top: 15px;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.analysis-summary {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.65;
+}
+
+.risk-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 13px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.risk-list > div {
+  display: flex;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.risk-dot {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--orange) 80%, transparent);
+}
+
+.analysis-footer {
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.analysis-footer > span {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 8px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.analyze-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in srgb, var(--purple) 28%, transparent);
+  border-radius: 7px;
+  color: color-mix(in srgb, var(--purple) 70%, var(--text));
+  background: color-mix(in srgb, var(--purple) 12%, transparent);
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.analyze-button:hover {
+  background: color-mix(in srgb, var(--purple) 20%, transparent);
+}
+
+.analyze-button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.analysis-caveat {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.5;
+}
+
+.analysis-caveat svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.heading-icon {
+  color: var(--muted);
+}
+
+.range-control {
+  margin-top: 16px;
+}
+
+.range-control + .range-control {
+  margin-top: 14px;
+}
+
+.range-label {
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.range-label strong {
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+input[type="range"] {
+  width: 100%;
+  height: 4px;
+  margin: 9px 0 0;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+/* The timeline: a bare play icon, a thin bar and its day labels. No card and no speed
+   control; the dark scrim behind the bottom strip is the only ground it needs, which is
+   why its line and labels are white. The strip runs the full width, with the legend
+   above it at the left. */
+.timeline-bar {
+  width: auto;
+  display: grid;
+  /* The play control and the bar. The speed picker is gone; the speed is fixed at 2x. */
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  backdrop-filter: none;
+}
+
+.timeline-left {
+  gap: 0;
+  min-width: 0;
+}
+
+.play-button {
+  position: relative;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+  transition: opacity 120ms ease;
+}
+
+.play-button:hover {
+  opacity: 0.72;
+  background: none;
+}
+
+.buffering-pip {
+  margin-inline-start: 8px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cyan) 22%, transparent);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  vertical-align: 2px;
+}
+
+.reset-button {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--line-bright);
+  border-radius: 8px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.reset-button:hover {
+  color: var(--cyan);
+}
+
+.timeline-track-wrap {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  /* The dot is the range thumb. Its width is how far the track is inset at each end, so
+     the label, the dot and the hit test all agree about where a step is. */
+  --timeline-thumb-outer-width: 13px;
+  --timeline-usable-inset: calc(var(--timeline-thumb-outer-width) / 2);
+}
+
+.timeline-usable {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--timeline-usable-inset);
+  right: var(--timeline-usable-inset);
+  pointer-events: none;
+}
+
+/* The day labels sit under the bar, on the usable track, with a quiet rule between each
+   pair. They are days, not times: the clock is on the playhead and the pointer. */
+.timeline-labels {
+  position: relative;
+  height: 14px;
+  margin-top: 10px;
+  margin-inline: var(--timeline-usable-inset);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+.timeline-label {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  line-height: 14px;
+}
+
+/* The first and last labels sit at the ends, where centring them would push half of each
+   outside the control. */
+.timeline-labels .timeline-label.is-edge:first-child {
+  transform: none;
+}
+
+.timeline-labels .timeline-label.is-edge:last-child {
+  transform: translateX(-100%);
+}
+
+.timeline-label-separator {
+  position: absolute;
+  top: 2px;
+  width: 1px;
+  height: 10px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.35);
+}
+
+/* Holds the line and the pointer's target together. The labels are below this box. */
+.timeline-line {
+  position: relative;
+  height: 13px;
+}
+
+/* The frames the prefetcher has resident, as a solid stretch of the line.
+
+   The track is a half-transparent white; a cached band is the same line at full strength,
+   so the reader can see how far ahead of the playhead the animation is warm without a
+   second row of marks. It sits under the range's own track, which tints it slightly. */
+.timeline-loaded {
+  position: absolute;
+  z-index: 0;
+  left: var(--timeline-usable-inset);
+  right: var(--timeline-usable-inset);
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  border-radius: 99px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.timeline-loaded span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 99px;
+}
+
+.timeline-range {
+  position: relative;
+  z-index: 1;
+  /* A block box, not an inline one. An inline range sits on the line box's baseline and
+     lands a few pixels below the box it is supposed to fill, which put the cached
+     stretch of the line above the track instead of on it. */
+  display: block;
+  width: 100%;
+  height: 13px !important;
+  margin: 0 !important;
+  background: transparent;
+  accent-color: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: none;
+}
+
+.timeline-range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.timeline-range::-webkit-slider-thumb {
+  width: var(--timeline-thumb-outer-width);
+  height: var(--timeline-thumb-outer-width);
+  margin-top: -4.5px;
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  -webkit-appearance: none;
+}
+
+/* Firefox's native range is a different widget; give it the same thin bar and white dot. */
+.timeline-range::-moz-range-track {
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.timeline-range::-moz-range-thumb {
+  width: var(--timeline-thumb-outer-width);
+  height: var(--timeline-thumb-outer-width);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* The playhead's clock, and the same pill under the pointer. Black on a translucent
+   white ground, so it reads on every colour the map can put behind it. */
+.timeline-current,
+.timeline-hover-readout {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  z-index: 4;
+  transform: translateX(-50%);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.timeline-hover-readout {
+  z-index: 5;
+}
+
+.timeline-current.is-near-start,
+.timeline-hover-readout.is-near-start {
+  transform: translateX(-8%);
+}
+
+.timeline-current.is-near-end,
+.timeline-hover-readout.is-near-end {
+  transform: translateX(-92%);
+}
+
+.timeline-time-pill {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #0b0d10;
+  background: rgba(255, 255, 255, 0.86);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.timeline-hover-readout.timeline-time-pill {
+  display: block;
+}
+
+/* The pointer's actual target: 24px tall, transparent, sitting over the thin bar. */
+.timeline-hit {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 24px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.forecast-horizon {
+  gap: 5px;
+  color: var(--muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+.about-modal {
+  position: relative;
+  width: min(460px, 100%);
+  padding: 27px;
+  border: 1px solid color-mix(in srgb, var(--cyan) 24%, transparent);
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--panel-strong), var(--panel-sunken));
+  box-shadow: 0 25px 80px var(--shadow-panel);
+}
+
+.satellite-inset-backdrop {
+  z-index: 110;
+  padding: 12px;
+}
+
+.satellite-inset {
+  position: relative;
+  width: min(920px, 100%);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 18px;
+  border: 1px solid color-mix(in srgb, var(--cyan) 24%, transparent);
+  border-radius: 18px;
+  background: linear-gradient(145deg, var(--panel-strong), var(--panel-sunken));
+  box-shadow: 0 25px 80px var(--shadow-panel);
+}
+
+.satellite-inset-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.satellite-inset-head h2 {
+  margin: 3px 0 2px;
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.satellite-inset-head p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.satellite-inset-image {
+  position: relative;
+  margin-top: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #050b13;
+  aspect-ratio: 1 / 1;
+}
+
+.satellite-inset-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.satellite-inset-visual {
+  min-width: 0;
+}
+
+.satellite-inset-details {
+  max-height: min(72vh, 760px);
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.satellite-inset-image {
+  margin-top: 0;
+}
+
+.satellite-inset-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.satellite-inset-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.satellite-inset-ring {
+  fill: none;
+  stroke: rgba(248, 250, 252, 0.95);
+  stroke-width: 2.4;
+  stroke-dasharray: 8 6;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+}
+
+.satellite-inset-quadrant {
+  fill: rgba(103, 232, 249, 0.22);
+  stroke: rgba(103, 232, 249, 0.85);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.75));
+}
+
+.satellite-inset-contour,
+.satellite-inset-contour-halo {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.satellite-inset-contour-halo {
+  stroke: rgba(11, 18, 32, 0.82);
+  stroke-width: 7;
+}
+
+.satellite-inset-contour {
+  stroke-width: 3.2;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.9));
+}
+
+.satellite-inset-contour.is-minus50 {
+  stroke: rgba(253, 224, 71, 0.98);
+}
+
+.satellite-inset-contour.is-minus60 {
+  stroke: rgba(251, 146, 60, 0.98);
+}
+
+.satellite-inset-contour.is-minus70 {
+  stroke: rgba(244, 114, 182, 1);
+}
+
+.satellite-inset-sector {
+  fill: rgba(103, 232, 249, 0.25);
+  stroke: rgba(248, 250, 252, 0.18);
+  stroke-width: 1;
+}
+
+.satellite-inset-sector-label {
+  fill: #f8fafc;
+  stroke: #0b1220;
+  stroke-width: 2.5px;
+  paint-order: stroke fill;
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+
+.satellite-inset-radial {
+  fill: none;
+  stroke: rgba(248, 250, 252, 0.58);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 8;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.85));
+}
+
+.satellite-inset-shape {
+  fill: none;
+  stroke: rgba(253, 186, 116, 0.95);
+  stroke-width: 2.4;
+  stroke-dasharray: 4 5;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+}
+
+.satellite-inset-eye-offset {
+  stroke: rgba(253, 186, 116, 1);
+  stroke-width: 2.8;
+  stroke-dasharray: 5 4;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.95));
+}
+
+.satellite-inset-offset-label {
+  fill: #f8fafc;
+  stroke: #0b1220;
+  stroke-width: 2.5px;
+  paint-order: stroke fill;
+  font-size: 13px;
+  font-weight: 700;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
+}
+
+.satellite-inset-scale line,
+.satellite-inset-north line {
+  stroke: rgba(248, 250, 252, 0.9);
+  stroke-width: 1.5;
+}
+
+.satellite-inset-scale text,
+.satellite-inset-north text {
+  fill: rgba(248, 250, 252, 0.9);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: start;
+}
+
+.satellite-inset-north path {
+  fill: rgba(248, 250, 252, 0.9);
+}
+
+.satellite-inset-north text {
+  text-anchor: middle;
+}
+
+.satellite-inset-centroid {
+  stroke: rgba(253, 186, 116, 0.9);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.satellite-inset-eye {
+  fill: none;
+  stroke: rgba(248, 250, 252, 0.98);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.95));
+}
+
+.satellite-inset-centre line {
+  stroke: rgba(248, 250, 252, 0.98);
+  stroke-width: 2;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.95));
+}
+
+.satellite-inset-fix circle:first-child {
+  fill: rgba(103, 232, 249, 0.28);
+  stroke: rgba(103, 232, 249, 1);
+  stroke-width: 2.4;
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+}
+
+.satellite-inset-fix circle:last-child {
+  fill: rgba(103, 232, 249, 1);
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.9));
+}
+
+.satellite-inset-caption {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.satellite-inset-caption p {
+  margin: 0 0 5px;
+}
+
+.satellite-inset-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 0;
+  margin: 14px 0 0;
+  border-top: 1px solid var(--line);
+}
+
+.satellite-inset-facts div {
+  display: grid;
+  gap: 2px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.satellite-inset-facts div:nth-child(odd) {
+  padding-right: 10px;
+}
+
+.satellite-inset-facts dt {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.satellite-inset-facts dd {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.satellite-inset-bars {
+  margin-top: 14px;
+}
+
+.satellite-inset-temps {
+  margin-top: 14px;
+}
+
+.satellite-inset-temps h3,
+.satellite-inset-bars h3,
+.satellite-inset-note h3 {
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.satellite-inset-temps > div {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.satellite-inset-temps span {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 5px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--panel-sunken) 70%, transparent);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.satellite-inset-temps b {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.satellite-inset-bar {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 38px;
+  gap: 7px;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.satellite-inset-bar > i {
+  display: block;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--panel-sunken);
+}
+
+.satellite-inset-bar > i > b {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--cyan) 35%, transparent), var(--cyan));
+}
+
+.satellite-inset-bar strong {
+  color: var(--text);
+  font-size: 9px;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.satellite-inset-note {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.satellite-inset-note p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.satellite-inset-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.satellite-inset-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-swatch {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.legend-swatch.is-centre {
+  background: #f8fafc;
+  box-shadow: inset 0 0 0 1px #0b1220;
+}
+
+.legend-swatch.is-eye {
+  border: 2px solid #f8fafc;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.legend-swatch.is-ring {
+  border: 1px dashed #f8fafc;
+  background: transparent;
+}
+
+.legend-swatch.is-quadrant {
+  background: rgba(103, 232, 249, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(103, 232, 249, 0.8);
+}
+
+.legend-swatch.is-fix {
+  background: #67e8f9;
+  border-radius: 50%;
+}
+
+.legend-swatch.is-sector {
+  background: rgba(103, 232, 249, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(103, 232, 249, 0.6);
+}
+
+.legend-swatch.is-radial {
+  border: 1px dashed rgba(248, 250, 252, 0.7);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.legend-swatch.is-shape {
+  border: 1px dashed rgba(253, 186, 116, 0.85);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.legend-swatch.is-offset {
+  border-top: 2px dashed rgba(253, 186, 116, 0.9);
+  background: transparent;
+}
+
+.legend-swatch.is-contour50 {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgba(253, 224, 71, 0.95);
+}
+
+.legend-swatch.is-contour60 {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgba(251, 146, 60, 0.98);
+}
+
+.legend-swatch.is-contour70 {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px rgba(244, 114, 182, 1);
+}
+
+.satellite-inset-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 18px;
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+@media (max-width: 760px) {
+  .satellite-inset {
+    padding: 12px;
+  }
+
+  .satellite-inset-head h2 {
+    font-size: 18px;
+  }
+
+  .satellite-inset-caption {
+    font-size: 12px;
+  }
+
+  .satellite-inset-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .satellite-inset-details {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .satellite-inset-facts {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .satellite-inset-temps > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.settings-dialog {
+  width: min(26rem, 100%);
+}
+
+.settings-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.settings-options .locale-field {
+  justify-content: space-between;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+
+.settings-options .locale-field small {
+  flex-basis: 100%;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.settings-options .locale-field select {
+  min-width: 150px;
+  padding: 7px 9px;
+  font-size: 13px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.modal-icon {
+  width: 40px;
+  height: 40px;
+  justify-content: center;
+  margin-bottom: 15px;
+  border: 1px solid color-mix(in srgb, var(--cyan) 25%, transparent);
+  border-radius: 12px;
+  color: var(--cyan);
+  background: color-mix(in srgb, var(--cyan) 10%, transparent);
+}
+
+.about-modal h2 {
+  margin-top: 5px;
+  font-size: 22px;
+}
+
+.about-modal p {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+@media (max-width: 1080px) {
+
+  .timeline-bar {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .forecast-horizon {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  body {
+    overflow: auto;
+  }
+
+  .app-shell {
+    min-height: 100%;
+    height: auto;
+    grid-template-rows: auto;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+
+  .workspace {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .map-panel {
+    height: 58vh;
+    min-height: 430px;
+  }
+
+  .side-panel {
+    overflow: visible;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .map-status-card {
+    /* Below the title panel, which it was overlapping. The title panel grew a
+       basemap row, so it is taller than the single line it used to be. */
+    top: 96px;
+    left: 14px;
+    width: 190px;
+  }
+
+.map-engine {
+    right: 14px;
+    bottom: 18px;
+  }
+
+/*
+     * The play button stays beside the track rather than above it.
+     *
+     * This was one column with the track pulled to the top, so on a phone the play button ended
+     * up on a line of its own below the scrubber -- separated from the thing it drives, in the
+     * one place on the screen where the reader has least room to spend on a row that could have
+     * been a column. The desktop row is already `36px` for the button beside the track, so the
+     * narrow layout uses the same two columns rather than inventing a third arrangement for a
+     * phone.
+     *
+     * The two layouts further down this query move the whole bar -- onto the map, under a
+     * legend strip, below the cards -- and none of them changes what is in it, so this holds
+     * for all three.
+     */
+    .timeline-bar {
+      grid-template-columns: 36px minmax(0, 1fr);
+      gap: 10px;
+      padding: 0;
+    }
+
+    .timeline-left {
+      justify-content: flex-start;
+    }
+
+  /* A probe and a renderer readout, both of which duplicate what the controls
+     panel already says. On a phone they were two more cards across the map. */
+  .map-probe,
+  .map-engine {
+    display: none;
+  }
+
+  /* The focus control is a floating control, not a stacked one, so it stays out of
+     the flow. Fixed rather than absolute so it is reachable once the map has been
+     given the whole viewport. */
+  .focus-toggle {
+    position: fixed;
+  }
+
+}
+
+.field-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 8px 0 2px;
+  pointer-events: auto;
+}
+
+.field-switch-label {
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* A select, so the list can keep growing without the control getting taller. The
+   native control is restyled rather than replaced: it inherits keyboard handling,
+   screen reader support and the platform's own option list, none of which a
+   hand-rolled dropdown would get for free. */
+.field-select {
+  width: 100%;
+  padding: 5px 7px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-strong);
+  color: var(--text);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.field-select:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.field-select:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 1px;
+}
+
+.field-switch button:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--cyan);
+}
+
+.field-switch button.is-active {
+  color: var(--panel-strong);
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+
+.field-switch button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.mask-control {
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--line);
+}
+
+.mask-toggle {
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-strong);
+  color: var(--muted);
+  font: inherit;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mask-toggle.is-on {
+  color: var(--panel-strong);
+  background: var(--cyan);
+  border-color: var(--cyan);
+}
+
+/* The advisory panel.
+
+   Metric chips are buttons rather than spans because each one names the field its
+   figure came from, and clicking brings that field up.
+
+   It sits to the right of the legend rather than under it. The legend is fixed at
+   the bottom left of the map, and a tall panel placed there overlapped it and made
+   both unreadable. Colours come from the same tokens as every other card, so the
+   panel follows the theme: the first attempt used variable names that do not exist
+   in this file, so the light theme rendered near-white text on a white panel. */
+.briefing {
+  position: absolute;
+  z-index: 4;
+  left: 232px;
+  bottom: 96px;
+  /* A percentage of the map panel this actually sits in, not of the viewport. The
+     viewport form was min(30rem, 100vw - 560px), which assumes a 320px side panel
+     beside the map: below 560px it goes negative, and a negative width is invalid,
+     so the browser threw the whole declaration away and the panel fell back to
+     content width at left 232px. On a 390px phone that ran it off the right edge. */
+  width: min(30rem, calc(100% - 28px));
+  max-height: min(52vh, 32rem);
+  overflow-y: auto;
+  padding: 12px 14px 13px;
+  border-radius: 12px;
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.briefing-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 2px;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.briefing-subtitle {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+
+.brief-metric {
+  display: inline;
+  margin: 0 1px;
+  padding: 1px 4px;
+  background: color-mix(in srgb, var(--blue) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--blue) 32%, transparent);
+  border-radius: 4px;
+  color: var(--blue);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.brief-metric:hover,
+.brief-metric:focus-visible {
+  background: color-mix(in srgb, var(--blue) 24%, transparent);
+  border-color: var(--blue);
+}
+
+.brief-metric.is-active {
+  background: color-mix(in srgb, var(--blue) 26%, transparent);
+  border-color: var(--blue);
+  color: var(--text);
+}
+
+/* The advisory is the part that changes as the timeline moves and the part that
+   exists without a model. */
+.advisory-panel {
+  bottom: auto;
+  top: 76px;
+  left: 232px;
+  max-height: min(30vh, 18rem);
+}
+
+.advisory-text {
+    margin: 0 0 0.75rem;
+    color: var(--text);
+    /* 15px.
+
+       Two steps up from where it was. The first was chosen so the most text would fit in
+       the least space, which is the wrong thing to optimise for: this is a paragraph meant
+       to be read, and mostly on a phone. The second was 14px, which is a reading size on a
+       phone and still preview-sized on a desktop monitor, where the panel is beside the map
+       rather than filling the bottom of it.
+
+       15px at 344px is a measure of about 40 characters. Longer than is comfortable and
+       shorter than is tiring, which is the whole of what there is to say about it. */
+    font-size: 17px;
+    line-height: 1.62;
+    /* Chinese sets flush on both edges; English does not. A narrow English measure with
+       justification opens rivers between words around the factor links, and a ragged right
+       edge is easier to read than a line stretched to meet it. */
+    text-align: left;
+    /* The advisory is three sections separated by a blank line, and HTML collapses that to a
+       single space. Without this the reader gets one run-on paragraph with the section breaks
+       invisible, which loses the point of grouping them: environment first, then where it is
+       going, then what it is doing to itself. */
+    white-space: pre-line;
+  }
+
+  :lang(zh-Hant) .advisory-text {
+    text-align: justify;
+    text-justify: inter-character;
+  }
+
+  /* Where a paragraph came from: an agency fix for the observed present, the model for
+     the forecast. Small and quiet because it is provenance, not another sentence. An
+     outline rather than a filled plate keeps it from reading as a warning, and the middle
+     alignment keeps the pill on the same optical line as the prose it follows. */
+  .advisory-source-badges {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 8px;
+    vertical-align: middle;
+    line-height: 1;
+    white-space: normal;
+  }
+
+  .advisory-source-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 6px;
+    border: 1px solid color-mix(in srgb, var(--line-bright) 70%, transparent);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    opacity: 0.84;
+  }
+
+  /* The clause, not the words inside it.
+
+     The rule that used to live here styled the whole clause when the whole sentence was a
+     button -- an inset underline under a paragraph. The control is now the factor's own
+     name and it carries its own dashed underline, so the clause has nothing left to say
+     except that it is the positioning context for that name's active state. */
+  .advisory-clause {
+    position: relative;
+  }
+
+  /* Which layer the clause was read from, marked on the factor's name rather than on
+     the sentence, so the reader can tell which of the links in a paragraph is the one
+     they are looking at. */
+  .advisory-clause-active .advisory-factor-label {
+    text-decoration-color: var(--accent, currentColor);
+    box-shadow: inset 0 -2px 0 var(--accent, currentColor);
+  }
+
+/* Narration.
+
+   One control above the prose starts the studio and then plays the finished paragraphs.
+   It sits in the same quiet register as the source badges: this is an optional way to
+   listen to the advisory, not a second thing the panel is asking the reader to operate
+   before they can read it. The per-paragraph buttons appear in the prose only once their
+   audio exists, so nothing here is a control that does not work yet. */
+.advisory-audio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+}
+
+.advisory-audio-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 27px;
+  padding: 3px 10px;
+  border: 1px solid color-mix(in srgb, var(--line-bright) 70%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-strong) 72%, transparent);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The header button sits over the map's attribution in the corner of the glass panel;
+   unlike the inline advisory control it needs an opaque-enough fill to stay legible. */
+.cyclone-audio-action {
+  background: color-mix(in srgb, var(--panel-strong) 96%, transparent);
+}
+
+.advisory-audio-action:hover:not(:disabled),
+.advisory-audio-action:focus-visible {
+  border-color: color-mix(in srgb, var(--blue) 55%, transparent);
+  background: color-mix(in srgb, var(--blue) 14%, transparent);
+}
+
+.advisory-audio-action:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.advisory-audio-spin {
+  animation: advisory-audio-spin 1s linear infinite;
+}
+
+@keyframes advisory-audio-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .advisory-audio-spin {
+    animation: none;
+  }
+}
+
+.advisory-audio-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--blue) 34%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--blue) 11%, transparent);
+  color: var(--blue);
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.advisory-audio-button:hover,
+.advisory-audio-button:focus-visible {
+  border-color: var(--blue);
+  background: color-mix(in srgb, var(--blue) 22%, transparent);
+}
+
+.advisory-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.advisory-note {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------------------------------------------------------------------------
+   Focus mode: the map on its own.
+
+   Written as one block keyed off a single attribute on the shell, rather than as
+   overrides scattered through the rules above, so it reads as a mode and can be
+   read or removed in one place. Everything hidden here is an overlay inside
+   .map-panel; the map canvas itself is untouched, and MapLibre holds its own
+   ResizeObserver on the container, so it follows the size change on its own.
+   --------------------------------------------------------------------------- */
+
+.app-shell[data-focus='on'] .map-title-panel,
+.app-shell[data-focus='on'] .map-status-card,
+.app-shell[data-focus='on'] .map-legend,
+.app-shell[data-focus='on'] .map-probe,
+.app-shell[data-focus='on'] .map-engine,
+.app-shell[data-focus='on'] .map-error,
+.app-shell[data-focus='on'] .advisory-panel,
+.app-shell[data-focus='on'] .timeline-bar,
+.app-shell[data-focus='on'] .side-panel {
+  display: none;
+}
+
+/* The map takes the whole workspace. On a phone that means the 58vh is released
+   too, so this is a real gain in area and not just a matter of hiding the cards. */
+.app-shell[data-focus='on'] .workspace {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.focus-toggle {
+  position: absolute;
+  /* Below the details drawer. At 30 it sat on top of the drawer's own close
+     button, in the same corner, so the button was visible and unclickable. */
+  z-index: 16;
+  top: 14px;
+  right: 14px;
+}
+
+@media (max-width: 760px) {
+  .app-shell[data-focus='on'] {
+    height: 100dvh;
+  }
+
+  /* dvh, not vh: vh includes the browser's own chrome, which on a phone would
+     leave a strip of page under the map and a sliver of the map above the fold. */
+  .app-shell[data-focus='on'] .map-panel {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  /* The stage, not just the panel, has to give up its 58vh. The mobile rule above
+     pins the stage to that share, and it is the stage the map canvas sizes itself
+     to, so overriding only the panel left the canvas at its old height inside a
+     taller panel: the map filled the top 490px of an 844px frame and the rest was
+     empty. */
+  .app-shell[data-focus='on'] .map-stage {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Mobile overlays.
+
+   At the end of the sheet on purpose. A media query adds no specificity, so these
+   rules have to come after the base rules they are meant to override, and
+   .advisory-panel and .briefing are both declared further down the file than the
+   max-width block near the top. Placed up there they were silently losing, and the
+   advisory kept its desktop left: 232px on a 390px map.
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  .map-panel {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 0;
+  }
+
+  /* The whole screen is the map.
+
+     It was 58vh with the cards stacked underneath, which on a phone made the map a picture
+     above the text and the text the thing you were looking at. The advisory is a card over
+     the map now, so the map is what fills the window and the card covers the bottom of it.
+
+     dvh rather than vh because the mobile browser's vh does not include the area the URL
+     bar and the home indicator take, so 100vh with a fixed-height card under it leaves the
+     card's bottom edge under the home indicator. */
+  .map-stage {
+    position: relative;
+    inset: auto;
+    flex: 0 0 auto;
+    height: 100dvh;
+    min-height: 100dvh;
+  }
+
+  /* The status card, the advisory and the timeline stack under the map on a
+     phone. They are cards with their own padding, so they belong in the flow and can be
+     scrolled to.
+
+     The title panel is not in this list any more and is not anything like the others: it is
+     four words with a shadow, drawn on the map in every layout. Made static it left the
+     map entirely and landed inside the cyclone panel's box, which is how the brand ended up
+     sitting under a cyclone's advisory on a 420px screen. It stays absolute, and the map
+     keeps its name on it. */
+  .map-status-card,
+  .advisory-panel,
+  .timeline-bar {
+    position: static;
+    order: 1;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    margin: 8px 14px 0;
+  }
+
+  /* The legend stays on the map on a phone, and gets much smaller to earn the space.
+
+     It used to join the cards below the map, which put it underneath the cyclone panel
+     and its advisory, so a reader who wanted to change the field had to scroll past a
+     screenful of text to find the control that changes it. On the map it is where the
+     legend is on a desktop, and the two notes come off, because on 390 pixels they were
+     a third of the card and neither said anything the gradient bar did not.
+
+     These rules still describe the status card, which stays in the bottom strip. The ramp
+     itself moves to the top-right corner, under the title controls, in the last phone
+     block: on a phone the right edge is the only place it can hang without crossing the
+     timeline or the advisory card. */
+  .map-legend {
+    position: static;
+    order: -1;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  .map-legend.glass-card {
+    width: 100%;
+    padding: 7px 12px 8px;
+  }
+
+  .legend-vertical {
+    width: 32px;
+  }
+
+  /* The phone bar is 4px narrower than the desktop one. "Δgpm" needs a smaller face and
+     the tightest padding to keep the delta rather than an ellipsis. */
+  .legend-unit.is-anomaly {
+    padding-left: 1px;
+    padding-right: 1px;
+    font-size: 9px;
+  }
+
+  /* Attached to the right edge: the right corners are square, the left ones keep the
+     small radius that stops the bar reading as a cut-off. */
+  .legend-vertical.is-transparent-low,
+  .legend-vertical.is-transparent-middle {
+    border-radius: 5px 0 0 5px;
+  }
+
+  /* The bar is attached to the right edge in every legend type: square right corners,
+     and a small radius on the outer left corners. */
+  .legend-head {
+    border-radius: 4px 0 0 0;
+  }
+
+  .legend-foot {
+    border-radius: 0 0 0 4px;
+  }
+
+  .legend-gradient {
+    /* Reduced from the half-screen bar: the scale shares the top-right corner with the
+       title controls. The phone layout sets the value as a variable: it is the space
+       above a 44dvh advisory card, capped at 30dvh, so the scale gives way and the card
+       never overlaps it. */
+    height: var(--legend-gradient-height, 30dvh);
+    border-radius: 0;
+  }
+
+  .legend-unit {
+    border-radius: 0;
+    padding: 4px 3px;
+    font-size: 9px;
+  }
+
+  /* The phone legend is attached to the right edge, so the sign words move to its
+     left rather than running off-screen. They stay flush with the bar, with the
+     rounded corners on the outer left side. */
+  .legend-sign {
+    left: auto;
+    right: 100%;
+    border-radius: 3px 0 0 3px;
+    /* Fade away from the legend on this side too, so the tab still reads as
+       attached to the bar rather than as a floating label. */
+    background: linear-gradient(
+      to left,
+      rgba(11, 13, 16, 0.4) 0%,
+      rgba(11, 13, 16, 0.22) 55%,
+      rgba(11, 13, 16, 0) 100%
+    );
+    text-align: right;
+  }
+
+  .legend-labels {
+    font-size: 10px;
+  }
+
+
+  .map-legend /* Replaces the ramp and its ticks while the frame is missing, failed or genuinely empty.
+   A ramp next to a map showing a different hour describes that other hour. */
+.layer-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 8px;
+  min-height: 34px;
+  padding: 8px 2px;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-dim);
+}
+
+.layer-status-text {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.layer-status.is-failed .layer-status-text {
+  color: #b4301f;
+}
+
+.layer-status-hint {
+  flex: 1 1 100%;
+  opacity: 0.75;
+}
+
+.layer-retry {
+  flex: 0 0 auto;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.layer-retry:hover {
+  background: rgb(0 0 0 / 6%);
+}
+
+  /* A probe and a renderer readout, both of which duplicate what the controls
+     panel already says. On a phone they were two more cards across the map. */
+  .map-probe,
+  .map-engine {
+    display: none;
+  }
+
+  .focus-toggle {
+    position: fixed;
+  }
+}
+
+/* Load-failure dialog. Reuses the About modal's frame so the two do not drift; only
+   the icon and the detail list are new. */
+.error-modal-icon {
+  color: color-mix(in srgb, var(--orange) 70%, var(--text));
+  background: color-mix(in srgb, var(--orange) 10%, transparent);
+}
+
+.error-detail {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 14px 0 0;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 11px;
+  text-align: left;
+}
+
+.error-detail dt {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.error-detail dd {
+  margin: 0;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+/* The URL and the failure reason are the two things worth copying, so they are the
+   only two lines allowed to break mid-word. */
+.error-url {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  color: var(--cyan) !important;
+}
+
+.error-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.error-actions .analyze-button {
+  padding: 7px 11px;
+  cursor: pointer;
+}
+
+.error-actions .analyze-button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* The dismiss button is a weaker affordance than retry, and is tinted to say so
+   rather than being the same weight as the action that would fix things. */
+.error-actions .analyze-button.is-quiet {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.error-actions .analyze-button.is-quiet:hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+}
+
+/* The retry affordance inside the compact banner, which is text-sized rather than
+   button-sized so the banner stays a banner. */
+.error-banner-retry {
+  padding: 2px 6px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  color: inherit;
+  font: inherit;
+  font-size: 9.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.error-banner-retry:hover:not(:disabled) {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.error-banner-retry:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+/* ---------------------------------------------------------------------------
+   The floating cyclone panel, the details drawer, and the probe's close button.
+   Appended rather than edited into place because each of these is a mode of an
+   existing panel, and the rules read together at the end of the sheet.
+   --------------------------------------------------------------------------- */
+
+/* The panel floats over the right-hand edge. The right edge, not the middle,
+   because that is the side the wind field is least often read from, and a panel
+   that covers the middle of a map is a panel that covers the weather. */
+@keyframes cyclone-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.map-cyclone {
+  animation: cyclone-panel-in 260ms ease-out both;
+  position: absolute;
+  /* 20px from the top, the same as from the right.
+
+     It was 58px, which cleared the title in the top-left corner on the assumption that the
+     reader would look at the two together. They are at opposite ends of the window, and the
+     corner the panel occupies is the one with nothing in it, so there was nothing to clear.
+     An offset chosen to avoid a collision that cannot happen is an offset that makes the
+     panel look like it is sliding off the screen. */
+  top: 20px;
+  right: 20px;
+  bottom: 104px;
+  /* Two thirds of the window, however tall the window is. A long advisory otherwise ran
+     from just below the top edge to just above the timeline, and its end was below the fold
+     on a laptop -- the prose scrolls inside the panel instead. */
+  max-height: 66.67vh;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-cyclone {
+    animation: none;
+  }
+}
+
+/* The details drawer. It is a column again, but only for a reader who asked for
+   it, so the map underneath is no longer permanently narrower. */
+.debug-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  width: min(360px, 100%);
+  display: flex;
+  flex-direction: column;
+  /* Opaque. --panel is a glass token at 88% white, and a drawer is a sheet laid
+     over the map: the cyclone panel behind it was readable straight through it. */
+  background: var(--panel-strong);
+border-left: 1px solid var(--line);
+    box-shadow: -12px 0 32px rgb(0 0 0 / 0.18);
+    /* Scrollable. Everything in here is a row of controls of its natural height, and on a
+       short window -- a laptop with the story panel open, a phone in landscape -- their sum
+       is taller than the drawer. Without this the overflow simply left the window. */
+    overflow-y: auto;
+  }
+
+  /* Inside a column of rows, a switch that carries `flex: 1 0 100%` from the layer panel is
+     100% of the *drawer's* height as its basis, and `flex-shrink: 0` means it will not give
+     any of it back. It filled the drawer and pushed the renderer readout, the panel and the
+     close button off the bottom of the screen, with nothing to scroll to find them. */
+  .debug-drawer .basemap-switch {
+    flex: 0 0 auto;
+  }
+
+
+.debug-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+  /* Sticky, so scrolling to the bottom of the controls does not take the only way out of the
+     panel with it. Opaque behind it because the drawer scrolls underneath. */
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--panel-strong);
+}
+
+.debug-drawer .debug-renderer {
+  padding: 12px 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* In the drawer the renderer and status are stacked facts rather than floating
+   badges, so they lose the card treatment they had over the map. */
+.debug-drawer .map-engine,
+.debug-drawer .map-status-card {
+  position: static;
+  transform: none;
+  box-shadow: none;
+}
+
+/* The written analysis is a section of the drawer, not a card over the map. It keeps the
+   panel's own typography but drops the card: static in the column, the drawer's padding,
+   and no shadow, so it reads as the same kind of material as the readouts below it. */
+.debug-drawer .briefing {
+  position: static;
+  left: auto;
+  bottom: auto;
+  width: auto;
+  max-height: none;
+  overflow: visible;
+  padding: 12px 14px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  flex: 0 0 auto;
+}
+
+.debug-drawer .side-panel {
+  /* `0` on the shrink side: `1 1 auto` lets the panel be squeezed below the height of its own
+     contents, which is how the last few controls ended up off the bottom of a drawer that was
+     already scrolling. */
+  flex: 1 0 auto;
+  border-left: 0;
+  /* Opaque too, since its own background is a gradient between the glass token and
+     itself, which is to say translucent. */
+  background: var(--panel-strong);
+}
+
+.debug-toggle.is-active {
+  background: var(--accent-soft, var(--line-bright));
+}
+
+.icon-button {
+  flex: 0 0 auto;
+}
+
+.probe-close {
+  margin-left: auto;
+}
+
+/* The probe is click-only now, so it is a small card in one corner rather than
+   something that follows the pointer around. */
+.map-probe {
+  max-width: 220px;
+}
+
+@media (max-width: 760px) {
+  /* Restated, because the height the card sets for the map is not the one that was
+     reaching it: the map grew to fill the column and pushed every card below it
+     off the screen. */
+  /* The map is the whole window on a phone now, so this is 100dvh rather than the 58vh
+     it was when the cards stacked underneath it.
+
+     Leaving it at 58vh is what put the timeline and the legend in the middle of the
+     screen. Both anchor to the bottom of this box; the box stayed two-fifths of the
+     window high while the map inside it grew to the full height and overflowed it, so
+     everything positioned against its bottom edge landed halfway up the screen.
+
+     The comment this replaced said a full-height map "pushed every card below the fold".
+     That described a different layout, one where the cards were siblings in the flow.
+     They are not: the advisory is a card over the map, so there is nothing beneath it. */
+  /* The phone scale's gradient height, on the common ancestor of the map and the
+     advisory card. It is the space above a 40dvh card, capped at 30dvh: the card keeps
+     its height, the scale gives way, and the two can never overlap. On a viewport too
+     short for both, the card shrinks to fit instead (see .map-cyclone .cyclone-panel). */
+  .workspace {
+    --legend-gradient-height: max(
+      0px,
+      min(30dvh, calc(60dvh - 285px - env(safe-area-inset-bottom)))
+    );
+  }
+
+  .map-panel {
+    height: 100dvh;
+    min-height: 100dvh;
+    flex: 0 0 100dvh;
+    overflow: hidden;
+  }
+
+  .map-probe {
+    left: 10px;
+    right: 10px;
+    top: 104px;
+    width: auto;
+    /* Clear of the title controls' column at the right: 12px inset + a 36px button + a
+       10px gap between the card and the column, on top of the card's own 10px inset. On
+       anything wider than 348px the 280px cap is the one that applies. */
+    max-width: min(280px, calc(100vw - 68px));
+  }
+
+  /* The cyclone panel is a sibling of the map, not a child, so on a phone it can
+     leave the overlay model entirely and join the cards that flow below the map.
+     Floating it on a 390px screen would mean it covers the weather.
+
+     Edge to edge, with no padding. It used to be inset 10px and padded inside, which
+     on a phone meant the card's own left and right edges were 10px from the screen's
+     and the map showed through either side of a card that is mostly text anyway. The
+     rounded corners and the blur go with the padding, because a rounded card with no
+     inset reads as a mistake. */
+  .map-cyclone {
+    position: static;
+    padding: 0;
+  }
+
+  .map-cyclone .cyclone-panel {
+    width: 100%;
+    max-width: none;
+    padding: 14px;
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+
+  .city-label {
+    font-size: 12px;
+  }
+
+  .debug-drawer {
+    position: fixed;
+    width: 100%;
+  }
+}
+
+  /* The article itself. A dialog because it is a detour: the reader came for the advisory
+     and is satisfied by "the shear is low". Closing is one action, Escape or backdrop. */
+  .article-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(6, 9, 14, 0.62);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+
+  .article-dialog {
+    max-width: 34rem;
+    max-height: 82vh;
+    overflow-y: auto;
+    padding: 1.1rem 1.3rem 1.3rem;
+    border-radius: 10px;
+  }
+
+  .article-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .article-title {
+    margin: 0;
+    font-size: 15px;
+  }
+
+  .article-close {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+    opacity: 0.6;
+    padding: 0.1rem;
+    border-radius: 4px;
+  }
+
+  .article-close:hover {
+    opacity: 1;
+  }
+
+  .article-figure {
+    margin: 0 0 0.7rem;
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .article-body {
+    margin: 0 0 0.75rem;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .article-section {
+    margin: 0.9rem 0 0;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  }
+
+  .article-section-title {
+    margin: 0 0 0.35rem;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.55;
+  }
+
+  .article-section .article-body {
+    margin-bottom: 0;
+  }
+
+  .article-caveat {
+    margin: 0.8rem 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    opacity: 0.7;
+    border-left: 2px solid var(--line, rgba(255, 255, 255, 0.18));
+    padding-left: 0.6rem;
+  }
+
+  /* The information centre: a menu rail beside one article, in one size whatever the
+     article. The dialog used to grow with the text and, when it was taller than the cap,
+     scroll the title and close control away with the prose. The header now sits outside
+     the body's scroller, so it holds its place while the article moves underneath it. */
+  .info-dialog {
+    max-width: 60rem;
+    width: min(60rem, 100%);
+    height: 82vh;
+    height: 82dvh;
+    max-height: 82vh;
+    max-height: 82dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .info-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(9rem, 13rem) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    gap: 1.2rem;
+    align-items: stretch;
+    overflow: hidden;
+  }
+
+  .info-topic-controls {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* The desktop rail scrolls on its own, so a long menu does not push the prose off
+     the bottom. On a phone it is replaced by a select above the article. */
+  .info-menu {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 0.35rem;
+  }
+
+  .info-topic-picker {
+    display: none;
+    position: relative;
+    z-index: 2;
+  }
+
+  .info-topic-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    color: var(--text);
+    background: var(--panel-strong);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease;
+  }
+
+  .info-topic-button:hover,
+  .info-topic-button:focus-visible {
+    border-color: color-mix(in srgb, var(--cyan) 38%, var(--line));
+    background: color-mix(in srgb, var(--panel-strong) 82%, var(--cyan) 18%);
+  }
+
+  .info-topic-button svg {
+    flex: none;
+    opacity: 0.7;
+  }
+
+  .info-topic-menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    max-height: min(48vh, 360px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel-strong);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .info-topic-option {
+    display: block;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 7px;
+    color: var(--text);
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .info-topic-option:hover,
+  .info-topic-option:focus-visible {
+    background: rgba(12, 126, 168, 0.1);
+    outline: none;
+  }
+
+  .info-topic-option.is-selected {
+    background: rgba(12, 126, 168, 0.16);
+    font-weight: 650;
+  }
+
+  /* A quiet row rather than a button. Twenty-four of them in a column is a list to scan,
+     and a list where everything looks pressable is a list where nothing does. */
+  .info-menu-item {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: inherit;
+    background: none;
+    border: 0;
+    border-left: 2px solid transparent;
+    padding: 0.3rem 0.5rem;
+    border-radius: 0 5px 5px 0;
+    cursor: pointer;
+    opacity: 0.72;
+    transition: opacity 120ms ease, background 120ms ease;
+  }
+
+  .info-menu-item:hover,
+  .info-menu-item:focus-visible {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.05);
+    outline: none;
+  }
+
+  .info-menu-item.is-selected {
+    opacity: 1;
+    border-left-color: var(--accent, #6fd3ff);
+    background: rgba(255, 255, 255, 0.07);
+    font-weight: 600;
+  }
+
+  .info-pane {
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Reserve the scrollbar's width so an article that does not scroll does not make the
+       prose wider than the one that does. */
+    scrollbar-gutter: stable;
+  }
+
+  /*
+   * The information centre reads at one size larger than the rest of the article dialogs.
+   * It is a page of prose rather than a sentence attached to a control, and the reader is
+   * often several paragraphs into a layer explanation before they find the answer they came
+   * for. Each rule is the shared article size plus two pixels; About's own paragraphs need
+   * the explicit size because they are plain <p> elements, not `.article-body`.
+   */
+  .info-dialog .article-title {
+    font-size: 17px;
+  }
+
+  .info-dialog .info-pane h2 {
+    margin: 0.1rem 0 0.6rem;
+    font-size: 21px;
+    line-height: 1.3;
+  }
+
+  .info-dialog .info-pane p {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* The long-form Chinese articles. They keep the same prose size as the short form,
+     but need their own heading rhythm, list indentation and table rules. */
+  .markdown-article {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .markdown-article > :first-child {
+    margin-top: 0;
+  }
+
+  .markdown-article h2 {
+    margin: 1.4rem 0 0.5rem;
+    font-size: 19px;
+    line-height: 1.35;
+  }
+
+  .markdown-article h3 {
+    margin: 1.1rem 0 0.4rem;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .markdown-article p {
+    margin: 0 0 0.75rem;
+  }
+
+  .markdown-article ul,
+  .markdown-article ol {
+    margin: 0 0 0.8rem;
+    padding-left: 1.25rem;
+  }
+
+  .markdown-article li {
+    margin: 0 0 0.35rem;
+  }
+
+  .markdown-article table {
+    width: 100%;
+    margin: 0.5rem 0 1rem;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .markdown-article th,
+  .markdown-article td {
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.16));
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .markdown-article th {
+    background: rgba(255, 255, 255, 0.06);
+    font-weight: 650;
+  }
+
+  .markdown-article strong {
+    font-weight: 700;
+  }
+
+  .markdown-article em {
+    opacity: 0.75;
+  }
+
+  .info-dialog .eyebrow {
+    font-size: 11px;
+  }
+
+  .info-dialog .article-body {
+    font-size: 15px;
+  }
+
+  .info-dialog .article-section-title {
+    font-size: 13px;
+  }
+
+  /* A second-level heading is the same in both kinds of page: About's sections and the
+     long-form articles' own sections (一覽, 圖層內容, ...). The article pages used to
+     run a larger second level than the page they sit beside, which made the same
+     structural level look like two different things. */
+  .info-dialog .info-pane .markdown-article h2,
+  .info-dialog .about-section-heading {
+    margin: 1.5rem 0 0.4rem;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .info-dialog .about-feature-heading {
+    margin: 1rem 0 0.2rem;
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .info-dialog .about-feature .article-body {
+    margin-bottom: 0;
+  }
+
+  /* The basemap credits: a short list of providers under the features, with the same
+     link treatment as the lab's name. */
+  .about-credits {
+    margin: 0.2rem 0 0;
+    padding-left: 1.1rem;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  .about-credits li {
+    margin-top: 0.35rem;
+  }
+
+  .about-disclaimer {
+    margin: 1.6rem 0 0;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .about-disclaimer summary {
+    cursor: pointer;
+    color: var(--muted-bright);
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .about-disclaimer summary:focus-visible {
+    outline: 1px solid var(--accent, currentColor);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .about-disclaimer-body {
+    margin: 0.7rem 0 0;
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-line;
+  }
+
+  .about-lab-link,
+  .about-contact-email,
+  .about-credits a {
+    color: #632d13;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-skip-ink: none;
+  }
+
+  .about-lab-link:hover,
+  .about-contact-email:hover,
+  .about-credits a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .about-lab-link:focus-visible,
+  .about-contact-email:focus-visible,
+  .about-credits a:focus-visible {
+    outline: 1px solid var(--accent, currentColor);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+
+  .info-dialog .info-pane .article-caveat {
+    font-size: 14px;
+  }
+
+  .info-dialog .info-menu-item {
+    font-size: 14.5px;
+  }
+
+  /* The two facts about the running build. A definition list rather than paragraphs, so the
+     label and the value line up and the reader is not scanning prose for a commit. */
+  .info-system {
+    margin: 2rem 0 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .info-system-row {
+    display: grid;
+    /* The label is as wide as its word, not a fixed rail: "版本" and the commit should read
+       as one line, not as two columns with a gap between them. */
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 0.4rem;
+    align-items: baseline;
+  }
+
+  .info-system-row dt {
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  .info-system-row dd {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .info-dialog .info-system-row dt {
+    font-size: 13px;
+  }
+
+  .info-dialog .info-system-row dd {
+    font-size: 15px;
+  }
+
+  /* Data updates: a compact five-column table. Times stay on one line; the content
+     cells wrap, and the wrapper scrolls horizontally on narrow screens rather than
+     squeezing the dates. */
+  .data-updates-table-wrap {
+    margin-top: 1.2rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .data-updates-table {
+    width: 100%;
+    min-width: 44rem;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  .data-updates-table th,
+  .data-updates-table td {
+    padding: 0.6rem 0.55rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  }
+
+  .data-updates-table thead th {
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.6;
+    white-space: nowrap;
+  }
+
+  .data-updates-table tbody th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .data-updates-table td {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .data-updates-table td.data-update-content {
+    min-width: 10rem;
+    white-space: normal;
+  }
+
+  .data-updates-table tbody tr:last-child th,
+  .data-updates-table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  /* One column on a phone, menu above prose. The rail was a fixed-width column beside the
+     text, which leaves the prose about sixteen characters wide on a narrow screen. */
+  @media (max-width: 760px) {
+    .info-body {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 0.9rem;
+    }
+
+    .info-topic-picker {
+      display: block;
+      flex: 0 0 auto;
+    }
+
+    .info-topic-controls .info-menu {
+      display: none;
+    }
+
+    .info-system-row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0.1rem;
+    }
+  }
+
+  /* The advisory panel's scrollbar, reused in the information centre. Both columns scroll
+     on a desktop, so both get the same thin, quiet thumb; the track is transparent and the
+     thumb is set in from the right so it does not sit against the last word of a line. */
+  @media (min-width: 761px) {
+    .info-pane,
+    .info-menu {
+      padding-right: 10px;
+      scrollbar-gutter: stable;
+    }
+
+    @supports not selector(::-webkit-scrollbar) {
+      .info-pane,
+      .info-menu {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(11, 13, 16, 0.26) transparent;
+      }
+    }
+
+    .info-pane::-webkit-scrollbar,
+    .info-menu::-webkit-scrollbar {
+      width: 7px;
+    }
+
+    .info-pane::-webkit-scrollbar-track,
+    .info-menu::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .info-pane::-webkit-scrollbar-thumb,
+    .info-menu::-webkit-scrollbar-thumb {
+      background-color: rgba(11, 13, 16, 0.24);
+      border-left: 3px solid transparent;
+      border-radius: 999px;
+      background-clip: padding-box;
+    }
+
+    .info-pane::-webkit-scrollbar-thumb:hover,
+    .info-menu::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(11, 13, 16, 0.4);
+    }
+  }
+
+  /* The factor name is the click target and the only underlined thing in the prose. A dashed
+     line reads as "this is a reference" rather than as emphasis, which is what it is: the
+     word names a thing the reader can go and look at on the map. */
+  /* The two kinds of inline control in advisory prose: a factor's name opens the layer it
+     was measured from, and a time phrase moves the playhead. They share the link treatment
+     so the reader sees one kind of affordance inside a sentence rather than a button beside
+     a word that happens to be coloured. */
+  .advisory-factor-label,
+  .advisory-time-link {
+    /* Inline rather than inline-block: the name is a word in the sentence, not a chip
+       beside it, so it is allowed to break across a line when the paragraph is narrow.
+       Keeping it atomic forced a long label to push the whole sentence around. */
+    display: inline;
+    /* Chromium keeps a button at inline-block unless its native appearance is removed,
+       even when `display: inline` is set. Removing it is what lets a long factor name
+       break across a line like the words around it. */
+    appearance: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font: inherit;
+    color: #135763;
+    font-weight: 700;
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    cursor: pointer;
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    /* 1px of dashes at this size is a row of specks rather than a line, which is why the
+       underline read as missing: it was drawn, in the right place, and was invisible. The
+       offset is what actually makes it legible -- sitting on the baseline, the dashes are
+       cut by the descenders of the line below. */
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+    text-decoration-skip-ink: none;
+  }
+
+  /* A time phrase is short enough to stay on one line, and its figures line up with the
+     other times in the paragraph. */
+  .advisory-time-link {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .advisory-factor-label:hover:not(:disabled),
+  .advisory-time-link:hover {
+    opacity: 1;
+    text-decoration-style: solid;
+  }
+
+  .advisory-factor-label:disabled {
+    cursor: default;
+    opacity: 0.85;
+  }
+
+  .advisory-factor-label:focus-visible,
+  .advisory-time-link:focus-visible {
+    outline: 1px solid var(--accent, currentColor);
+    outline-offset: 2px;
+  }
+
+/* ---- the callout -------------------------------------------------------------
+
+   A dot on the clicked pixel, a line, and a card. It replaces a card that sat in a
+   fixed corner, which meant the number in it was about a place the reader was not
+   looking at: the click was 400px away and the value was in the top-left, and
+   connecting the two was left to the reader.
+
+   The anchor is the clicked pixel and everything else is positioned relative to it.
+   The dot carries no offset at all, because it is the only thing here that is not
+   placed. */
+
+.map-callout {
+  position: absolute;
+  z-index: 18;
+  pointer-events: none;
+}
+
+.map-callout-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: #ffffff;
+  /* A dark ring, so the white dot reads on snow and cloud as well as on sea. The inverse
+     of the old dark dot's white ring, for the same reason. */
+  box-shadow:
+    0 0 0 1.5px rgba(11, 13, 16, 0.55),
+    0 1px 5px rgba(11, 13, 16, 0.35);
+}
+
+/* The tether, dot to card, always vertical. Fixed length, up or down, so the flag reads
+   one way everywhere rather than aiming wherever the card happened to fit. */
+.map-callout-flagline {
+  position: absolute;
+  left: -1.5px;
+  width: 3px;
+  top: -56px;
+  height: 56px;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px rgba(11, 13, 16, 0.25);
+  pointer-events: none;
+}
+
+.map-callout-flagline.is-below {
+  top: 0;
+}
+
+/* The stack the tether holds: the layer name above the card, the card below it. Measured
+   as one box so the two are placed and clamped together and never separate. */
+.map-callout-stack {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+/* Left and top are set inline, in pixels from the dot. Solid white, black text: the flag
+   is read against whatever water or cloud is underneath it, and translucency would put
+   that underneath inside the figures. */
+.map-callout-card {
+  position: relative;
+  width: max-content;
+  max-width: 240px;
+  padding: 10px 12px 11px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #0b0d10;
+  box-shadow:
+    0 4px 18px rgba(11, 13, 16, 0.35),
+    0 0 0 1px rgba(11, 13, 16, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: auto;
+}
+
+.map-callout-close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: rgba(11, 13, 16, 0.55);
+  cursor: pointer;
+}
+
+.map-callout-close:hover {
+  background: rgba(11, 13, 16, 0.08);
+  color: #0b0d10;
+}
+
+.map-callout-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 14px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.map-callout-layer {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #0b0d10;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 5px;
+  /* A firm white halo, so the name holds over whatever water or cloud is behind it. It
+     sits outside the white card, on the map itself, which is the whole reason for it. */
+  text-shadow:
+    0 0 2px #ffffff,
+    0 0 5px #ffffff,
+    0 0 9px #ffffff,
+    0 0 14px #ffffff;
+}
+
+.map-callout-reading {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+
+.map-callout-value {
+  color: #0b0d10;
+  font-size: 38px;
+  font-weight: 750;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.map-callout-unit {
+  color: rgba(11, 13, 16, 0.7);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.map-callout-coords {
+  color: rgba(11, 13, 16, 0.7);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-top: 4px;
+  padding-top: 6px;
+}
+
+  /* ---- the cyclone panel ---- */
+
+  .cyclone-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+
+  .cyclone-category {
+    display: flex;
+    align-items: baseline;
+    gap: 0;
+    margin: 0;
+    /* The minimize and close controls sit in the panel's corner, over this line rather
+       than beside the name. Keep the category text clear of both. */
+    padding-right: 56px;
+    font-size: 14px;
+    line-height: 1.2;
+    letter-spacing: 0.05em;
+    color: var(--ink-dim, currentColor);
+    opacity: 0.75;
+  }
+
+  /* The international/JTWC code moved out of the name so the name can be the heading it
+     looks like. The rule is the separator; no extra glyph has to be read. */
+  .cyclone-category-code {
+    margin-left: 8px;
+    padding-left: 8px;
+    border-left: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    opacity: 0.9;
+  }
+
+  .cyclone-category-code.is-only {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  /* The selector and the recenter control are the row's in-flow children; the window
+     controls sit in the panel's corner and the step controls are in the foot. A long
+     storm name shrinks with an ellipsis rather than pushing either control out of the
+     300px panel. */
+  .cyclone-title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  /* The narration button is portalled here from AdvisoryPanel. It sits at the far right
+     of the name row; the category/code line and the window controls are above it. */
+  .cyclone-audio-slot {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin-left: auto;
+  }
+
+  .cyclone-audio-action {
+    min-height: 26px;
+    padding: 2px 9px;
+    white-space: nowrap;
+  }
+
+  .cyclone-audio-count {
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.68;
+  }
+
+  /* The selector is the row, so the name is its content rather than a flex child of a row
+     that also holds other controls. */
+  .cyclone-selector {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    /* Only as wide as the name and its chevron, so the recenter control sits
+       immediately after the chevron rather than at the far edge of the row. */
+    flex: 0 1 auto;
+    min-width: 0;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0.1rem 0;
+    margin: 0;
+    cursor: pointer;
+    text-align: left;
+    border-radius: 5px;
+  }
+
+  .cyclone-selector:hover {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .cyclone-selector:focus-visible {
+    outline: 1px solid var(--accent, currentColor);
+    outline-offset: 2px;
+  }
+
+  .cyclone-recenter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 5px;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+    opacity: 0.68;
+  }
+
+  .cyclone-recenter:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .cyclone-recenter:focus-visible {
+    outline: 1px solid var(--accent, currentColor);
+    outline-offset: 2px;
+  }
+
+  .cyclone-name {
+    /* No growing: the chevron sits immediately right of the name with only the row's gap
+       between them, instead of being pushed to the far edge. It still shrinks with an
+       ellipsis when the name is longer than the row. */
+    flex: 0 1 auto;
+  }
+
+  /* 24px, against the advisory's 17px.
+
+     The name is the answer to "which cyclone is this", the category above it is the answer to
+     "how strong", and everything under them is the reasoning. At 15px against 12.5px the
+     header read as another paragraph rather than as a heading, and the panel had no heading
+     at all -- so the strongest thing in it was a sentence of prose. It needs to be visibly
+     above the text, not a few points bigger than it. */
+  .cyclone-name {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cyclone-chevron {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0.1rem;
+    cursor: pointer;
+    opacity: 0.6;
+    border-radius: 4px;
+  }
+
+  .cyclone-chevron:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .cyclone-issued {
+    margin: 0;
+    padding-top: 12px;
+    font-size: 14px;
+    opacity: 0.6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The provenance line under the storm name. It borrows the tour entry's dashed rule:
+     the note is small print between two quiet boundaries, rather than a second paragraph
+     competing with the advisory. It opens the scrolling prose, so there is no margin above
+     the top rule; the padding inside it keeps the note off both rules. */
+  .cyclone-meta {
+    margin: 0 0 0.7rem;
+    padding: 0.45rem 0 0.55rem;
+    border-top: 1px dashed var(--line, currentColor);
+    border-bottom: 1px dashed var(--line, currentColor);
+    color: var(--ink-dim, currentColor);
+    font-size: 11px;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cyclone-meta-desktop {
+    display: block;
+    opacity: 0.78;
+  }
+
+  .cyclone-meta-mobile {
+    display: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    text-align: left;
+    cursor: pointer;
+    text-decoration: underline dotted;
+    text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
+    text-underline-offset: 0.18em;
+  }
+
+  .cyclone-meta-mobile:hover {
+    opacity: 0.9;
+  }
+
+  .cyclone-meta-mobile:focus-visible {
+    outline: 1px solid var(--accent, currentColor);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+
+  /* The full advisory disclaimer, opened from the short mobile label. A fixed backdrop
+     rather than a popover anchored inside the header: the cyclone panel clips its own
+     overflow on a phone, and a note that opens below the header would be cut off. */
+  .cyclone-disclaimer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    padding: 18px;
+    background: rgba(5, 8, 12, 0.46);
+    backdrop-filter: blur(2px);
+  }
+
+  .cyclone-disclaimer-dialog {
+    position: relative;
+    width: min(22rem, calc(100vw - 36px));
+    padding: 16px 42px 16px 16px;
+    border-radius: 14px;
+    color: var(--ink);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.3);
+  }
+
+  .cyclone-disclaimer-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.72;
+  }
+
+  .cyclone-disclaimer-close:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .cyclone-disclaimer-close:focus-visible {
+    outline: 1px solid var(--accent, currentColor);
+    outline-offset: 2px;
+  }
+
+  .cyclone-disclaimer-body {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .advisory-disclaimer {
+    margin-top: 2px;
+  }
+
+  /* ---- the forecast-track layer ------------------------------------------------ */
+
+  .forecast-track-controls {
+    color: var(--ink);
+  }
+
+  .forecast-track-panel {
+    width: 344px;
+    max-width: 100%;
+    /* The map legend is docked at the bottom-left of the screen, so its height is capped
+       against the viewport rather than the advisory panel it used to sit under. */
+    max-height: min(56vh, 440px);
+    align-self: flex-start;
+    flex: 0 1 auto;
+    overflow-y: auto;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    pointer-events: auto;
+    scrollbar-width: thin;
+  }
+
+  .forecast-track-settings {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .forecast-track-spread {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 24px;
+    margin-bottom: 8px;
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .forecast-track-spread input {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    accent-color: #0b6e99;
+  }
+
+  .forecast-track-spread-swatch {
+    width: 18px;
+    height: 2px;
+    flex: none;
+    border-radius: 1px;
+    background: var(--muted);
+    opacity: 0.75;
+  }
+
+  .forecast-track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .forecast-track-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .forecast-track-group-label {
+    color: var(--muted);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .forecast-track-row {
+    display: grid;
+    grid-template-columns: 14px 9px minmax(0, 1fr);
+    align-items: center;
+    gap: 7px;
+    min-height: 24px;
+    color: var(--ink);
+    font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .forecast-track-row input {
+    width: 14px;
+    height: 14px;
+    margin: 0;
+    accent-color: #0b6e99;
+  }
+
+  .forecast-track-swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(11, 13, 16, 0.18);
+  }
+
+  .forecast-track-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+  }
+
+  .forecast-track-gale {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 7px;
+    border-top: 1px solid var(--line);
+  }
+
+  .forecast-track-gale-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .forecast-track-gale-row select {
+    min-width: 0;
+    max-width: 150px;
+    padding: 3px 5px;
+    border: 1px solid rgba(11, 13, 16, 0.2);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.9);
+    color: var(--ink);
+    font-size: 11px;
+  }
+
+  .forecast-track-gale-hint {
+    color: var(--muted);
+    font-size: 9.5px;
+    line-height: 1.35;
+  }
+
+  /* The frosted background comes from the Tailwind blur utility on the element, not from
+   glass-card: its own blur is stronger and unlayered, so without this the utility would
+   lose the cascade and change nothing. */
+.cyclone-panel.backdrop-blur-sm {
+  backdrop-filter: blur(3px);
+  background: #ffffffc0;
+}
+.cyclone-panel {
+    position: relative;
+    padding-bottom: 3.4rem;
+  }
+
+  /* The panel is the advisory's frame on a desktop, and the prose is the only part that
+     scrolls inside it. Capped by .map-cyclone at two thirds of the window; the header stays
+     put while the text moves under it, and the step buttons at the foot stay reachable.
+
+     The mobile block repeats these rules with a fixed card height; this is the desktop
+     arrangement, where the height follows the content up to the cap. */
+  .map-cyclone .cyclone-panel {
+    max-height: 100%;
+    flex: 0 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .map-cyclone .cyclone-header {
+    flex: none;
+  }
+
+  /* Collapsed to the header: the selector stays usable, while the body, foot and recenter
+     control are not merely clipped -- they are removed from layout so the card shrinks to
+     the title row. */
+  .cyclone-panel.is-minimized {
+    padding-bottom: 12px;
+  }
+
+  .cyclone-panel.is-minimized .cyclone-scroll,
+  .cyclone-panel.is-minimized .cyclone-foot,
+  .cyclone-panel.is-minimized .cyclone-recenter {
+    display: none;
+  }
+
+  .map-cyclone .cyclone-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  /* The advisory's scrollbar, at every width: thin, quiet, and set in from the prose.
+
+     A full-width platform scrollbar inside a 344px panel reads as a second column, and it
+     sits directly against the last word of every line. The thumb is narrowed on its left by
+     a transparent border, and the padding on the scroller holds the text away from it; the
+     track is gone entirely, so only the thumb says the page continues. `scrollbar-gutter`
+     keeps the text width from changing when a step is short enough not to overflow.
+
+     It used to be a desktop-only rule. On a phone the card's prose fell back to the
+     platform's own bar, which is the one place the reader could not tell where the text
+     ended and the control began; the same thin thumb is used at both widths now. */
+  .map-cyclone .cyclone-scroll {
+    padding-right: 10px;
+    scrollbar-gutter: stable;
+  }
+
+  /* Firefox and anything else without the WebKit pseudo-elements. Kept behind the
+     support check because Chromium switches the ::-webkit-scrollbar rules off as soon
+     as `scrollbar-width` or `scrollbar-color` is set to anything but auto. */
+  @supports not selector(::-webkit-scrollbar) {
+    .map-cyclone .cyclone-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(11, 13, 16, 0.26) transparent;
+    }
+  }
+
+  .map-cyclone .cyclone-scroll::-webkit-scrollbar {
+    width: 7px;
+  }
+
+  .map-cyclone .cyclone-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .map-cyclone .cyclone-scroll::-webkit-scrollbar-thumb {
+    background-color: rgba(11, 13, 16, 0.24);
+    border-left: 3px solid transparent;
+    border-radius: 999px;
+    background-clip: padding-box;
+  }
+
+  .map-cyclone .cyclone-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(11, 13, 16, 0.4);
+  }
+
+  /* The panel's foot. On a desktop it holds the two step buttons at the bottom of the
+     card, where they have always been; the phone layout hides it, because the timeline
+     is visible below the card. Absolute here so the scroller can run behind it, with the
+     panel's own bottom padding keeping the last line of prose clear of it. */
+  .cyclone-foot {
+    position: absolute;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .cyclone-steps {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 0.4rem;
+  }
+
+  /* The panel's corner, not the name's baseline. The panel is position: relative, so
+     this is the top right of the card whatever height the advisory gives it. */
+  .cyclone-header-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cyclone-close,
+  .cyclone-minimize {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 24px;
+    height: 24px;
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    opacity: 0.6;
+    border-radius: 5px;
+  }
+
+  .cyclone-close:hover,
+  .cyclone-minimize:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .cyclone-step-button {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    font: inherit;
+    font-size: 13px;
+    color: inherit;
+    background: none;
+    border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+    border-radius: 6px;
+    padding: 0.3rem 0.4rem;
+    cursor: pointer;
+  }
+
+  .cyclone-step-button:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.07);
+  }
+
+  .cyclone-step-button:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  /* ---- the storm picker ---- */
+
+  /* The storm menu is the layer menu's sibling: a fixed overlay attached to the control
+     that opened it, not a dialog over the map. It is portalled to the body because the
+     cyclone panel owns a stacking context and a pointer-events transition. */
+  .storm-picker {
+    position: fixed;
+    z-index: 50;
+    max-height: min(60vh, 420px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 12px 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--panel-strong);
+    box-shadow: var(--shadow-panel);
+    pointer-events: auto;
+  }
+
+  .storm-picker-list {
+    padding: 0;
+  }
+
+  .storm-picker-group {
+    margin: 0 0 14px;
+  }
+
+  .storm-picker-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .storm-picker-region {
+    margin: 0 0 3px;
+    padding: 0 10px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .storm-picker-item {
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-align: left;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .storm-picker-item:hover,
+  .storm-picker-item:focus-visible {
+    background: rgba(12, 126, 168, 0.1);
+    outline: none;
+  }
+
+  .storm-picker-item.is-selected {
+    background: rgba(12, 126, 168, 0.16);
+    font-weight: 650;
+  }
+
+  @media (max-width: 760px) {
+    .storm-picker {
+      max-height: calc(100dvh - 120px);
+      padding: 10px;
+    }
+
+    .storm-picker-item {
+      white-space: normal;
+    }
+  }
+
+.field-model-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 8px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel-strong) 82%, transparent);
+  box-shadow: var(--map-halo);
+}
+
+.field-model-option {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.field-model-option.is-active {
+  background: #0b0d10;
+  color: #fff;
+}
+
+.field-model-option:focus-visible {
+  outline: 2px solid var(--accent, #22d3ee);
+  outline-offset: 1px;
+}
+
+.field-model-preview {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 8px;
+  padding: 3px 8px;
+  border: 1px solid color-mix(in srgb, #22d3ee 55%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, #22d3ee 12%, var(--panel-strong));
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: var(--map-halo);
+}
+
+/* ---------------------------------------------------------------------------
+   The phone layout, last.
+
+   These override the panel and timeline rules above, so they have to be here rather than
+   with the rest of the mobile block: the desktop rules for the title row, the scale and
+   the card come after that block in the file, and at the same specificity the later one
+   wins. The phone rules below put the gear and the storm picker under the info icon, hang
+   the scale at the right edge, and give the card a foot for the step controls.
+   --------------------------------------------------------------------------- */
+
+@media (max-width: 760px) {
+  /* The title row on a phone: the wordmark, the layer and the info icon, in that order.
+     The gear and the storm picker leave the row and stack under the info icon, which is
+     what gives a long layer name the width to be read rather than wrapped or clipped by a
+     row of three controls. */
+  .map-title-panel {
+    top: 10px;
+    left: 12px;
+    right: 12px;
+  }
+
+  /* The separator is part of the title's own mark, on a phone as on a desktop: the
+     wordmark is the site and the layer is the thing it is showing, and the line says so
+     without a second word. It costs the layer name a character when the name is long;
+     that name ellipsizes rather than the row losing its shape. */
+  .map-title-separator {
+    flex: none;
+  }
+
+  .map-brand {
+    flex: none;
+  }
+
+  .map-brand .brand-cn {
+    display: none;
+  }
+
+  /* Sized to its name, so the chevron stays beside the words it belongs to. It gives way
+     only when the row runs out, and the name ellipsizes rather than pushing the info icon
+     off the screen. */
+  .map-layer-picker-wrap {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: -4px;
+  }
+
+  .map-layer-picker {
+    flex: 0 1 auto;
+  }
+
+  .map-layer-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    /* The desktop's 1.9rem put the caret a comfortable distance from a heading on a wide
+       screen. On a phone the same gap reads as a hole between the name and its control,
+       so the caret moves in. */
+    padding-right: 1.2rem;
+  }
+
+  .map-layer-info-help {
+    flex: none;
+    margin-left: auto;
+  }
+
+  /* The model switch is a second row on a phone rather than a control that squeezes
+     the layer name. It stays directly under the title row and is still one tap away. */
+  .field-model-switch {
+    position: absolute;
+    top: 43px;
+    left: 0;
+    margin-left: 0;
+  }
+
+  .field-model-preview {
+    display: none;
+  }
+
+.map-layer-info-settings {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    flex: none;
+    margin: 0;
+  }
+
+  .map-layer-info-analysis {
+    display: none;
+  }
+
+  /* Third in the column: 10px + the 36px row + 8px + the 36px gear + 8px. */
+  .storm-picker-button {
+    top: 98px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+  }
+
+  /* The scale hangs from the right edge, under the title controls. Its top is fixed
+     whether or not the storm picker is there: the column's third slot is reserved even
+     when the button is absent, so the scale does not jump as the advisory opens and
+     closes. 144px is 10px below the storm picker's bottom (98px + 36px); the two never
+     overlap.
+
+     No right inset: 32px of scale on a 390px screen is already small, and the map
+     continues on both sides of the screen edge. */
+  .map-legend--ramp {
+    position: fixed;
+    top: 144px;
+    right: 0;
+    bottom: auto;
+    left: auto;
+    width: 32px;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* The shared mobile scale is 32px wide, but the vertical bar was authored at 36px.
+     Fitting it to its container keeps the bar flush with the right edge rather than
+     overhanging it by four pixels. */
+  .map-legend--ramp .legend-vertical {
+    width: 100%;
+  }
+
+  /* Radar intensity is words, not the short numbers a field scale uses. At the normal
+     label size "Moderate" is wider than the 32px bar, so its centred text ran past the
+     right edge of a phone and was clipped. The labels are shortened in i18n and set a
+     little smaller here; the full meaning stays in the layer title. */
+  .radar-legend .legend-labels span {
+    font-size: 10px;
+  }
+
+  /* The advisory card. Inset 10px from the screen edges, above the timeline and clear of
+     the playhead's clock, rounded on all four corners. The 92px bottom is the timeline's
+     own 51px plus 41px of air: enough for the clock pill above the bar to be read without
+     closing the card.
+
+     The card is 40dvh, a little shorter than the sheet was, because the foot of controls
+     is gone and the prose is now the only thing below the header. The fixed scale above
+     gives way to it, and on a viewport too short for both, the card shrinks to fit
+     between the scale and the timeline. */
+  .map-cyclone {
+    position: absolute;
+    top: auto;
+    right: 10px;
+    bottom: calc(92px + env(safe-area-inset-bottom));
+    left: 10px;
+    z-index: 30;
+    max-height: none;
+    padding: 0;
+    pointer-events: none;
+  }
+
+  .map-cyclone .cyclone-panel {
+    width: 100%;
+    max-width: none;
+    /* A constant height, so the card does not resize under the reader's finger as the
+       advisory text changes length between steps. The content scrolls inside it instead:
+       without this the panel sized to its content up to the cap, and anything taller was
+       cut off with nowhere to scroll to.
+
+       40dvh. The cap only bites on a viewport too short for the card, the scale and the
+       timeline together; otherwise the scale above has already given way. The 285px is
+       everything between the screen bottom and the card: the card's bottom offset (92px,
+       clearing the timeline and its playhead clock), the scale's fixed top (144px), the
+       unit and the scale's padding (41px), and the 8px gap between the scale and the
+       card. */
+    height: min(
+      40dvh,
+      calc(100dvh - 285px - env(safe-area-inset-bottom) - var(--legend-gradient-height, 30dvh))
+    );
+    max-height: none;
+    /* A column, so the header can be told to stay and the content can be told to take what
+       is left. The panel itself does not scroll: overflow belongs to the one child that
+       needs it, and a panel that scrolled would carry the header away with it. */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+  }
+
+  /* The header is the card's frame and does not move. `flex: none` is what stops it
+     shrinking when the content is long, which is what would otherwise happen in a column
+     with a fixed height and a scrolling child. */
+  .map-cyclone .cyclone-header {
+    flex: none;
+  }
+
+  /* The prose, and only the prose, scrolls. `min-height: 0` because a flex item's default
+     minimum size is its content's, and without it this child refuses to shrink below the
+     advisory's length and pushes the whole card out of the viewport -- the classic flexbox
+     way of producing "overflow: auto" that does not scroll. */
+  .map-cyclone .cyclone-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  /* The advisory two pixels smaller on a phone, which is where most of it is read: 17px
+     becomes 15px, and the note under it 13px becomes 11px.
+
+     Only the prose. Nothing here touches a control: the storm selector and the close
+     button keep the sizes they had, because a control's label is part of its tap target
+     and two pixels off it is two pixels off being pressed. The factor name
+     inside a sentence -- the word that opens the layer a clause was read from -- is left
+     alone as well, which means it follows the prose down to 15px: it is a word in the
+     paragraph rather than a control with a caption, and a 17px word sitting in 15px text
+     reads as a mistake. */
+  .map-cyclone .advisory-text {
+    font-size: 15px;
+  }
+
+  .map-cyclone .advisory-note {
+    font-size: 11px;
+  }
+
+  /* The name is still the heading, but 24px on a phone took a line of prose's worth of
+     height from a card that now has to clear the timeline's clock. A little smaller
+     keeps it above the text without making the header the subject. */
+  .map-cyclone .cyclone-name {
+    font-size: 21px;
+  }
+
+  /* The foot is desktop-only. On a phone the timeline is visible below the card, with
+     its own playhead clock and scrubber, so the card ends with the prose. No padding is
+     reserved for a bar that is not there. */
+  .cyclone-panel {
+    padding-bottom: 0;
+  }
+
+  .cyclone-foot {
+    display: none;
+  }
+
+  /* The window controls keep the panel's corner on a phone too, where they are larger
+     tap targets. */
+  .cyclone-close,
+  .cyclone-minimize {
+    width: 30px;
+    height: 30px;
+  }
+
+  .map-cyclone .cyclone-category {
+    padding-right: 68px;
+  }
+
+  /* On a phone the full date and the AI attribution are one long line in a header that
+     already has the storm name and the category. The compact sentence keeps the fact
+     reachable and opens the full disclaimer when tapped. */
+  .map-cyclone .cyclone-meta {
+    padding-top: 0.4rem;
+    padding-bottom: 0.45rem;
+    font-size: 10.5px;
+  }
+
+  .map-cyclone .cyclone-meta-desktop {
+    display: none;
+  }
+
+  .map-cyclone .cyclone-meta-mobile {
+    display: block;
+  }
+
+  /* The collapsed card is a title bar above the timeline, not a fixed-height sheet with
+     an empty body. */
+  .map-cyclone .cyclone-panel.is-minimized {
+    height: auto;
+  }
+
+  /* The strip is pinned at both edges, because an absolutely positioned box with a left and
+     an auto right shrink-wraps to its content -- which on a phone is a 217px card whose
+     three-column grid then wraps and stands 450px tall in the middle of the map. */
+  .map-bottom-strip {
+    left: 14px;
+    right: 14px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: auto;
+  }
+
+  .timeline-bar {
+    position: static;
+    order: 9;
+    width: auto;
+    margin: 0;
+  }
+
+  /* The strip belongs to the timeline now. The scale used to sit under it, full width;
+     it hangs at the top-right instead, below the title controls, so the bottom of the
+     screen is one control rather than two stacked ones. The status card, when there is no
+     frame to draw a scale for, still takes the strip above the timeline. */
+}
+
+/*
+ * The caveat the panel shows when the open layer is not doing what its own description says.
+ *
+ * Styled to read as a qualification of the map rather than an alarm: amber, quiet, and
+ * inside the panel's measure. It is set in the same small type as the panel's supporting
+ * notes because it is a supporting note -- the only thing that makes it a caveat is that it
+ * is true, and that is decided where it is computed.
+ */
+
+/*
+ * The full forecast-track source legend is docked at the bottom-left on a desktop. A
+ * phone has no room for it, so the map shows the compact horizontal key instead; the
+ * same controls also live in Settings, which is reachable from the gear at every width.
+ */
+@media (max-width: 760px) {
+  .forecast-track-panel {
+    display: none;
+  }
+}
+
+/* Historical case badge and banner. Quiet, persistent, and clearly not an error. */
+.map-layer-info-history {
+  color: color-mix(in srgb, var(--text) 78%, var(--orange));
+}
+.replay-banner {
+  position: absolute;
+  z-index: 7;
+  top: 58px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  max-width: min(560px, calc(100% - 28px));
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-color: color-mix(in srgb, var(--orange) 38%, transparent);
+  border-radius: 10px;
+  color: color-mix(in srgb, var(--orange) 62%, var(--text));
+  font-size: 10px;
+  line-height: 1.35;
+  text-align: center;
+}
+.replay-banner-exit {
+  flex: 0 0 auto;
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 2px;
+}
+.historical-dialog {
+  width: min(760px, calc(100vw - 28px));
+  max-height: min(760px, calc(100vh - 28px));
+}
+.historical-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.historical-live-row,
+.historical-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--panel) 72%, transparent);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+.historical-live-row:hover,
+.historical-row:hover,
+.historical-row.historical-row-current {
+  border-color: color-mix(in srgb, var(--orange) 42%, var(--line));
+}
+.historical-row-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.historical-row-main strong {
+  font-size: 12px;
+}
+.historical-row-main small,
+.historical-live-row small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+.historical-row-badges {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+}
+.historical-badge {
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 9px;
+  white-space: nowrap;
+}
+.historical-badge.is-ok {
+  border-color: color-mix(in srgb, var(--orange) 35%, var(--line));
+  color: color-mix(in srgb, var(--orange) 62%, var(--text));
+}
+.advisory-evidence-link {
+  display: inline;
+  margin-left: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: color-mix(in srgb, var(--orange) 68%, var(--text));
+  font: inherit;
+  font-size: 10px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.satellite-evidence-dialog {
+  width: min(880px, calc(100vw - 28px));
+}
+.satellite-evidence-figure {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0;
+}
+.satellite-evidence-figure img {
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #111;
+}
+.satellite-evidence-figure figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--muted);
+  font-size: 10px;
+}

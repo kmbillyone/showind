@@ -10,6 +10,8 @@ downloads model data, builds the forecast documents and writes advisory narratio
 separate and is not part of this repository. The frontend reads published JSON and
 binary data from a data host; it does not generate forecasts.
 
+The public application is <https://showind.littleai.space>.
+
 ## What is here
 
 - A MapLibre map with AIFS wind, pressure, temperature, moisture and other field layers.
@@ -121,7 +123,7 @@ See [`TESTING.md`](TESTING.md) for the test layout and budgets.
 
 `wrangler.app.jsonc` deploys the built `dist/` directory as a static-asset Worker with an
 SPA fallback. The production Worker is named `windscope`; the application hostname is
-attached to it as a Cloudflare custom domain.
+attached to it as a Cloudflare custom domain at <https://showind.littleai.space>.
 
 ```sh
 npm run deploy:app

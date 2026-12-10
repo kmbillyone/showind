@@ -78,9 +78,14 @@ describe('internal-only historical mode', () => {
   })
 
   it('is always hidden on the public production host', () => {
+    expect(historicalEnabled(false, '1', 'showind.littleai.space')).toBe(false)
+    expect(historicalEnabled(true, '1', 'www.showind.littleai.space')).toBe(false)
+    expect(historicalEnabled(false, '1', 'SHOWIND.LITTLEAI.SPACE')).toBe(false)
+  })
+
+  it('also stays hidden on the legacy application host', () => {
     expect(historicalEnabled(false, '1', 'knowind.littleai.space')).toBe(false)
     expect(historicalEnabled(true, '1', 'www.knowind.littleai.space')).toBe(false)
-    expect(historicalEnabled(false, '1', 'KNOWIND.LITTLEAI.SPACE')).toBe(false)
   })
 })
 

@@ -3,10 +3,14 @@ import type { HistoricalReplay, HistoricalSlot } from '../types/weather'
 const SLOT_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,119}$/
 
 /**
- * The public application host. Historical replay is an internal tool, so it is always
- * hidden here even if a bundle was accidentally built with the internal flag on.
+ * The public application hosts, current and legacy. Historical replay is an internal
+ * tool, so it is always hidden here even if a bundle was accidentally built with the
+ * internal flag on. The old host stays listed in case it is ever pointed back at the
+ * Worker during a migration.
  */
 const PUBLIC_APP_HOSTS = new Set([
+  'showind.littleai.space',
+  'www.showind.littleai.space',
   'knowind.littleai.space',
   'www.knowind.littleai.space',
 ])

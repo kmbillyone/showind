@@ -9,7 +9,7 @@
     "type": "git",
     "url": "git+https://github.com/kmbillyone/showind.git"
   },
-  "homepage": "https://github.com/kmbillyone/showind#readme",
+  "homepage": "https://showind.littleai.space",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

@@ -72,7 +72,7 @@ test.describe('the forecast host is reachable from another origin', () => {
   test('answers a preflight, so adding a request header later does not break', async ({ request }) => {
     const response = await request.fetch('/aifs/latest.json', {
       method: 'OPTIONS',
-      headers: { Origin: 'https://knowind.littleai.space', 'Access-Control-Request-Method': 'GET' },
+      headers: { Origin: 'https://showind.littleai.space', 'Access-Control-Request-Method': 'GET' },
     })
     expect(response.headers()['access-control-allow-origin']).toBe('*')
     expect(response.headers()['access-control-allow-methods']).toContain('GET')

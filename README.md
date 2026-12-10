@@ -96,6 +96,11 @@ a section can be regenerated under the same filename. The data host must send CO
 for the application origin. A fork that publishes its own data must implement the same
 paths and policy.
 
+When the application hostname changes, add the new origin to the `winddata` R2 bucket's
+CORS policy (`npx wrangler r2 bucket cors list winddata`). Without it, the data host can
+still return 200 to curl while the browser reports the request as a generic
+`NetworkError`.
+
 ## Commands
 
 | Command | What it does |

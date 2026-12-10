@@ -1,8 +1,8 @@
 # ShoWIND 風報
 
-ShoWIND 風報 is an interactive tropical-cyclone intelligence frontend. It brings
-forecast fields, observed satellite and radar imagery, agency tracks, guidance and a
-written analysis advisory onto one map and one timeline.
+ShoWIND 風報 is an interactive, AI-assisted tropical-cyclone intelligence frontend. It
+brings forecast fields, observed satellite and radar imagery, agency tracks, guidance and
+a written analysis advisory onto one map and one timeline.
 
 This repository is the application and its Cloudflare deployment: the React frontend,
 the static-asset Worker, the radar Worker and the RainViewer Worker. The pipeline that
@@ -12,15 +12,45 @@ binary data from a data host; it does not generate forecasts.
 
 The public application is <https://showind.littleai.space>.
 
+## AI in ShoWIND
+
+AI is part of both what ShoWIND shows and how it was built.
+
+**In the product**
+
+- **AI period analysis.** After a run is published, the pipeline's AI environment worker
+  reads the run's track chart with a vision model and writes the forecast summary shown
+  in the advisory, plus bilingual segment captions, key steps, track and intensity
+  factors, causes and confidence. The guided tour turns those segments into its analysis
+  slides. The worker lives in the pipeline, not in this repository, and talks to an
+  OpenAI-compatible endpoint.
+- **Optional analysis endpoint.** `VITE_ANALYSIS_API_URL` can point the panel at a live
+  analysis service. When it is unset or the request fails, the app falls back to a
+  briefing assembled locally from the run's numbers, so the panel never depends on it.
+- **Cantonese narration.** Advisory sections can be published as audio under
+  `advisory-audio/`. The audio is generated outside this repository by a CPU-only studio
+  with two engines, M5 voice cloning and canto-tts, both using the 新聞主播1 reference
+  voice. The browser only plays the published files; `VITE_TTS_BASE_URL` adds
+  development-only comparison controls.
+
+**In development**
+
+ShoWIND is mostly vibe-coded: the code was written conversationally, prompt-first, in
+[OpenCode](https://opencode.ai), primarily with DeepSeek V4.1 Flash, against a
+human-written specification, data contract and design direction. AI output gets no
+shortcut through review. The release suite and the Playwright end-to-end tests still have
+to pass before a change is deployed.
+
 ## What is here
 
 - A MapLibre map with AIFS wind, pressure, temperature, moisture and other field layers.
 - Animated forecast tracks, ensemble tracks and deterministic guidance from other models.
 - Observed Himawari/GOES/MODIS satellite imagery through NASA GIBS.
 - HKO and JMA radar, plus a RainViewer composite, on the same timeline.
-- A bilingual (English and traditional Chinese) analysis advisory, with published
-  Cantonese narration when the data host provides it.
-- Layer explainer articles and a guided storm-analysis tour.
+- A bilingual (English and traditional Chinese) AI-assisted analysis advisory, with
+  published Cantonese narration when the data host provides it.
+- Layer explainer articles and a guided storm-analysis tour built from AI-written
+  segments when `environment.json` is available.
 - A source-level Storybook, Vitest unit tests and a Playwright end-to-end suite.
 
 The stack is React 19, TypeScript, Vite 8, Tailwind CSS 4, MapLibre GL and Three.js.
@@ -58,14 +88,14 @@ must not contain a local studio URL or the internal replay flag.
 | `VITE_GUIDANCE_URL` | `https://winddata.littleai.space/guidance/latest.json` | Deterministic guidance index. |
 | `VITE_RAINVIEWER_INDEX_URL` | production proxy in production builds, RainViewer directly in development | RainViewer index, optionally rewritten by the RainViewer Worker. |
 | `VITE_MODELS_URL` | `/models.json` in development, the data host in production | Optional field-model discovery document. |
-| `VITE_ANALYSIS_API_URL` | empty | Optional analysis endpoint; empty disables the feature. |
+| `VITE_ANALYSIS_API_URL` | empty | Optional AI analysis endpoint; empty falls back to a local briefing. |
 | `VITE_AIFS_PROXY` | `http://127.0.0.1:5177` | Development proxy for `/aifs` and `/aigfs`. |
 | `VITE_HISTORICAL_PROXY` | `http://127.0.0.1:5182` | Development proxy for `/historical`. |
 | `VITE_TTS_PROXY` | `http://127.0.0.1:5180` | Development proxy for `/tts`. |
 | `VITE_ALLOWED_HOSTS` | empty | Comma-separated extra Host headers the dev server may answer. |
 | `VITE_HISTORICAL_MODE` | unset | Set to `1` only for an internal replay build. |
 | `VITE_HISTORICAL_BASE_URL` | `/historical` | Base path for an internal replay tree. |
-| `VITE_TTS_BASE_URL` | empty | Enables the development narration controls against a studio. |
+| `VITE_TTS_BASE_URL` | empty | Enables development narration controls against the TTS studio. |
 
 Historical replay and narration generation are internal development tools, not public
 features. `build:production` forces the replay flag off and the studio URL empty. Do not
